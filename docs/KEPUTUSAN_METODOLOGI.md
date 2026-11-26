@@ -55,6 +55,7 @@ Format tiap entri: **Keputusan** · **Alasan** · *Alternatif yang ditolak*.
 ### K-08 · Pengelompokan bidang diadaptasi dari ISCED-F 2013
 **Keputusan:** `kelompok_bidang` ditentukan dengan pencocokan kata kunci pada nama prodi yang dinormalisasi. Kelompoknya dipadankan dengan bidang besar ISCED-F 2013 (UNESCO).
 **Alasan:** API SNPMB tidak menyediakan data rumpun. ISCED-F 2013 dipilih karena merupakan standar internasional yang dapat disitasi dan cukup rinci. Rumpun ilmu dalam UU No. 12/2012 Pasal 10 terlalu kasar: sebagian besar prodi menumpuk di rumpun "terapan".
+**Sejak fondasi versi 3:** setiap kelompok dirinci menjadi `rumpun_bidang` (36 rumpun), yang menggantikan `kelompok_bidang` sebagai fitur model (K-30). `kelompok_bidang` tetap ada sebagai induk rumpun dan untuk pelaporan.
 
 **Padanan:**
 
@@ -252,7 +253,65 @@ Random Forest `dengan_lag` dengan dan tanpa `log_fitur()`: MAE 71,97 dan 71,98, 
 - Semua konfigurasi target asli dari Linear Regression dan XGBoost menghasilkan prediksi negatif di validasi. Target log menjadi pilihan di kedua skenario prodi baru.
 
 **Status:** sementara. Pemilihan akhir ditinjau setelah integrasi Streamlit dan bila ada model atau fitur baru; aturan di atas tetap berlaku.
+
+**Pembaruan fondasi versi 3 (2026-11-26, K-30).** Aturan sama, dijalankan ulang dengan `rumpun_bidang`. Tabel versi 2 di atas disimpan sebagai riwayat.
+
+| Skenario | Terpilih | MAE validasi | Runner-up | Baseline (MAE validasi) | MAE uji 2025 | R² uji |
+|---|---|---|---|---|---|---|
+| `dengan_lag` | `baseline_lag1` | 85,86 | Random Forest log, 87,58 | — | 66,11 | 0,948 |
+| `tanpa_lag` | **XGBoost, target log** | 156,95 | Random Forest log, 167,15 | rata-rata rumpun, 269,18 | 157,80 | 0,671 |
+| `tanpa_riwayat_sendiri` | XGBoost, target log | 131,04 | Random Forest log, 140,13 | rata-rata prodi sejenis, 236,79 | 133,94 | 0,698 |
+
+Skor uji 2025 kini dihitung `bandingkan_model.py` sendiri untuk setiap konfigurasi (`hasil/uji_perbandingan_model.csv`), dengan `latih_dan_prediksi()` yang sama seperti notebook, sehingga tidak bergantung pada baris notebook anggota.
 *Ditolak:* memilih berdasarkan MAE uji 2025 (data uji menjadi bagian dari pemilihan, sehingga skor akhirnya tidak lagi independen).
+
+### K-27 · Angka pembanding dan rentang wajar
+**Keputusan:** angka pembanding sebuah prodi pada 2025 adalah estimasi peminat dari model yang **tidak memakai riwayat prodi itu sendiri** dan **tidak pernah melihat prodi itu saat dilatih**. Prodi yang punya prodi sejenis di PTN lain memakai XGBoost log (`tanpa_riwayat_sendiri`); sisanya memakai Random Forest log (`tanpa_lag`), sesuai K-26. Prediksinya berasal dari lipatan kelompok prodi (K-24).
+**Rentang wajar:** kuantil ke-10 dan ke-90 galat `log1p(aktual) − log1p(prediksi)` pada lipatan validasi `lipatan_waktu()`. Hasilnya −0,775 sampai 0,670 (`tanpa_riwayat_sendiri`) dan −1,164 sampai 0,918 (`tanpa_lag`). Pada data uji 2025, yang tidak dipakai menyusun rentang, 81,9% prodi jatuh di dalamnya (target 80%).
+**Kategori:** di atas rentang disebut "di atas wajar", di bawah rentang "di bawah wajar", dan selebihnya "wajar". Hasil 2025: 1.214 prodi di atas wajar, 563 di bawah wajar, dan 8.022 wajar. Kategori ini bukan penilaian mutu; artinya peminat prodi itu jauh berbeda dari yang biasa terjadi pada prodi serupa.
+**Alasan:** pertanyaan "apakah peminat prodi ini wajar dibanding PTN lain" tidak dapat dijawab dengan model yang memakai riwayat prodi itu sendiri, karena model akan membandingkan prodi dengan dirinya sendiri. Lebar rentang mengikuti ketidakpastian model, bukan ambang yang ditetapkan tim.
+*Ditolak:* ambang tetap, misalnya ±20% dari estimasi (sewenang-wenang dan mengabaikan bahwa galat model berbeda antarskenario); model `dengan_lag` sebagai dasar pembanding.
+**Implementasi:** `scripts/siapkan_dasbor.py` menghasilkan `hasil/dasbor/angka_pembanding_2025.csv` dan `rentang_wajar.csv`.
+**Fondasi versi 3:** rentang −0,788 sampai 0,668 (`tanpa_riwayat_sendiri`, XGBoost log) dan −1,076 sampai 0,780 (`tanpa_lag`, kini XGBoost log). Cakupan pada data uji 2025: 80,9%. Kategori 2025: 1.291 di atas wajar, 7.930 wajar, 578 di bawah wajar.
+
+### K-28 · Estimasi prodi baru 2026
+**Keputusan:** 386 prodi baru di katalog 2026 (194 SNBP dan 192 SNBT) diestimasi oleh model final yang dilatih ulang pada seluruh data 2021–2025 dengan konfigurasi K-26. Prodi yang punya prodi sejenis di PTN lain pada 2025 memakai XGBoost log (345 prodi); sisanya memakai Random Forest log (41 prodi). Rentangnya memakai kuantil galat validasi yang sama dengan K-27.
+**Fitur baris 2026:** `daya_tampung` diambil dari `daya_tampung_kini`, yaitu kuota 2026. Untuk tahun 2026 kuota ini adalah kuota tahun berjalan yang diumumkan sebelum pendaftaran, sehingga sejalan dengan K-13; larangan K-13 hanya berlaku untuk baris historis 2021–2025. `jumlah_prodi_ptn` dihitung dari katalog 2026, fitur prodi sejenis dari data 2025, `is_rezim_vokasi_snbt` = 1 untuk SNBT D3/D4, dan `is_lintas_rezim_vokasi_snbt` = 0 karena t−1 (2025) sudah berada di rezim baru. Kolom one-hot dicocokkan persis dengan kolom data latih; kategori yang tidak pernah muncul di data latih ditolak.
+**Fondasi versi 3:** 345 prodi memakai XGBoost log (`tanpa_riwayat_sendiri`) dan 41 prodi XGBoost log (`tanpa_lag`, sebelumnya Random Forest). `rumpun_bidang` baris 2026 dihitung dengan aturan yang sama (K-30).
+**Keterbatasan:** estimasi ini belum dapat divalidasi sampai data peminat 2026 tersedia. `jumlah_prodi_ptn` 2026 dihitung dari katalog, sedangkan pada data latih dihitung dari prodi yang tercatat pada tahun itu; selisihnya kecil tetapi definisinya tidak identik.
+
+### K-29 · Aturan analitik deskriptif di situs
+**Keputusan:** halaman tren, peringatan dini, bandingkan pesaing, dan sasaran promosi di situs adalah hitungan deskriptif atas panel 2021–2025 dan angka pembanding K-27. Tidak ada model yang dilatih ulang, tidak ada nilai yang diisi, dan setiap hitungan dibatasi satu jalur (K-02 tetap berlaku).
+- **Tren nasional:** perubahan minat sebuah jurusan (nama baku + jenjang) 2022→2025 dihitung hanya dari prodi yang punya peminat pada kedua tahun, minimal 3 kampus, agar tidak tercampur pembukaan prodi baru. 2021 tidak dipakai karena cakupan prodinya paling sedikit. "Paling banyak dibuka" = selisih jumlah kampus 2025 dan 2022, disertai rata-rata peminat per kampus.
+- **Peringatan dini:** sebuah prodi diberi tanda bila (a) peminat 2025 < daya tampung 2025, (b) peminat turun tiga tahun berturut-turut sampai 2025 (tahun kosong memutus hitungan), atau (c) turun ≥ 15% sejak 2022 dan setidaknya 20 poin persen lebih buruk daripada gabungan prodi sejenis di kampus lain (minimal 2 kampus, tanpa prodi itu sendiri). Prodi yang turun ≥ 15% bersama prodi sejenis yang turun ≥ 10% disebut "ikut lesu" dan tidak diberi tanda.
+- **Kursi tak terisi minimal:** jumlah (daya tampung − peminat) pada prodi dengan peminat < daya tampung. Ini batas bawah, karena satu pendaftaran dapat diterima di pilihan lain.
+- **Sasaran promosi (SNBT):** untuk prodi sejenis pada 2025, porsi pendaftar setiap provinsi asal yang memilih kampus itu. Provinsi "belum tergarap" bila pendaftarnya ≥ max(30, median provinsi) dan porsinya < separuh porsi rata-rata kampus itu, di luar provinsi kampus. Urutan: pulau yang sama dulu, lalu jumlah pendaftar ke kampus lain.
+- **Saran pesaing:** kampus di pulau yang sama dengan jumlah prodi sejenis bersama terbanyak; pengguna dapat mengubahnya.
+- **Sinyal keputusan rencana jurusan baru** (`sinyal_rencana`): (1) perkiraan pendaftar per kursi dibanding median per kursi prodi se-rumpun, sejenjang, sejalur 2025 (di bawah 1 = waspada); (2) prodi sejenis di kampus lain: di provinsi yang sama = waspada, hanya di pulau yang sama = netral, belum ada di pulau itu = mendukung, belum ada di mana pun = netral; (3) perubahan pendaftar 2022→2025 prodi sejenis (kampus tetap), atau rumpunnya bila prodi sejenis kurang dari 3, dengan ambang ±5%; (4) bila prodi sejenis bertambah ≥ 3 kampus, rata-rata per kampus turun > 10% = waspada; (5) SNBT: pendaftar dari provinsi kampus ke prodi se-rumpun dan sejenjang, ≥ 50% ke luar provinsi = mendukung. Sinyal adalah pola, bukan rekomendasi; situs menampilkannya bersama catatan itu.
+**Alasan:** pengguna utama (pengelola PTN) memerlukan tanda yang dapat ditindaklanjuti, bukan hanya kategori K-27. Ambang 15%/20 poin/3 tahun dipilih agar daftar tetap pendek dan dapat diperiksa (Unand SNBT: 12 dari 57 prodi), bukan dari optimasi.
+**Batasan:** semua angka adalah pendaftaran, bukan orang. Tanda dan sasaran promosi menunjukkan pola, bukan sebab-akibat. Lonjakan vokasi SNBT mulai 2024 (K-19) ikut memengaruhi tren D3/D4.
+**Implementasi:** `api/analitik.py`, ditampilkan lewat `/api/tren`, `/api/kampus`, `/api/banding`, dan `/api/pasar`.
+
+### K-30 · Rumpun bidang sebagai fitur (fondasi versi 3)
+**Keputusan:** fitur bidang ilmu diganti dari `kelompok_bidang` (10 kelompok) menjadi `rumpun_bidang` (36 rumpun). Setiap kelompok K-08 dipecah dengan kata kunci di awal kata pada `prodi_normal`, diadaptasi dari bidang sempit ISCED-F 2013; aturan pertama yang cocok menang, dan yang tidak cocok jatuh ke rumpun bawaan kelompoknya. Seni, pariwisata, dan olahraga tidak dipecah. `VERSI_FONDASI = 3`.
+**Rumpun:** teknik → informatika & komputer, elektro & energi, mesin/industri/kimia, sipil/arsitektur/perencanaan, kebumian & pertambangan, kelautan & perkapalan, lainnya; sains → matematika/statistika/data, sains alam; kesehatan → kedokteran & kedokteran gigi, keperawatan & kebidanan, kesehatan hewan, lainnya; ekonomi → akuntansi & keuangan, ilmu ekonomi, manajemen & bisnis; sosial-humaniora → hukum, psikologi, komunikasi & informasi, bahasa/sastra/budaya, politik/pemerintahan/sosial; pertanian → tanaman, perikanan & kelautan, peternakan, kehutanan, pangan & keteknikan, agribisnis; pendidikan → guru SD/PAUD/khusus, MIPA, bahasa, olahraga, teknik & vokasi, sosial & lainnya. Aturan lengkap: `ATURAN_RUMPUN` di `src/fitur_kelompok_bidang.py`.
+**Alasan:** pengguna menemukan bahwa perkiraan jurusan baru tanpa prodi sejenis (misalnya kecerdasan artifisial) disamakan dengan seluruh "teknik", dari Informatika sampai Teknik Kelautan. K-08 juga menyimpang dari ISCED karena menggabungkan 06 (ICT) dan 07 (Engineering).
+**Uji sebelum diterapkan** (aturan ditulis sebelum diuji; validasi `lipatan_waktu()`, data uji tidak dipakai memilih):
+
+| Skenario | Model | MAE validasi K-08 | MAE validasi rumpun |
+|---|---|---|---|
+| `tanpa_lag` | XGBoost log | 180,66 | **156,95** (−13%) |
+| `tanpa_lag` | Random Forest log | 180,56 | 167,15 |
+| `tanpa_lag` | Linear Regression log | 189,26 | 169,89 |
+| `tanpa_lag` | baseline rata-rata bidang | 284,66 | 269,18 |
+| `tanpa_riwayat_sendiri` | XGBoost log | 130,02 | 131,04 |
+| `dengan_lag` | Random Forest log | 87,69 | 87,58 |
+
+Pada data uji 2025, model terpilih `tanpa_lag` turun dari 178,92 (Random Forest, versi 2) ke 157,80 (XGBoost, versi 3); R² 0,555 → 0,671. Faktor terpenting model `tanpa_lag` kini `rumpun_bidang` (kenaikan MAE 96 orang bila diacak; `hasil/faktor_model.csv`).
+**Batasan:** perbaikan hanya terasa pada prodi tanpa prodi sejenis. Pada `tanpa_riwayat_sendiri`, MAE validasi naik 1 orang (130,02 → 131,04) dan MAE uji naik dari 129,35 ke 133,94. Selisih validasi itu dalam batas variasi, dan satu set fitur untuk semua skenario lebih sederhana dan lebih mudah diperiksa daripada fitur bidang berbeda per skenario. Rumpun "lainnya" tetap ada (contoh: 12 nama di teknik lainnya). Nama tetap "pengelompokan berbasis aturan", bukan klasifikasi.
+*Ditolak:* hanya memisahkan ICT dari teknik (bidang lain sama gemuknya); memakai `kelompok_bidang` dan `rumpun_bidang` bersamaan (rumpun sudah memuat kelompoknya); memilih rumpun per skenario berdasarkan hasil uji.
+**Dampak:** `evaluasi.csv` versi 3 hanya setara dengan versi 3 (K-22). Baseline versi 3 sudah dicatat dari `00_baseline.ipynb`; ketiga notebook model perlu dijalankan ulang pemiliknya agar barisnya ikut versi 3. Konfigurasi model tidak berubah.
+**Implementasi:** `src/fitur_kelompok_bidang.py` (`petakan_rumpun`, `LABEL_RUMPUN`), `src/fondasi.py` (`rumpun_bidang` di `_panel_pemodelan()` dan `FITUR_KATEGORIK`), `scripts/bandingkan_model.py`, `scripts/siapkan_dasbor.py`, `api/`.
 
 ---
 

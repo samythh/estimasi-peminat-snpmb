@@ -6,6 +6,65 @@ Format: `[versi] — tanggal`, lalu kelompok *Ditambahkan*, *Diubah*, *Diperbaik
 
 ---
 
+## [1.2.0] — 2026-11-26
+
+Fondasi versi 3 (rumpun bidang) dan tampilan dashboard.
+
+### Diubah
+- **Fondasi versi 3** ([K-30](KEPUTUSAN_METODOLOGI.md#k-30)): fitur bidang kini `rumpun_bidang` (36 rumpun), menggantikan `kelompok_bidang` (10 kelompok). Untuk prodi tanpa prodi sejenis, MAE validasi turun 180,6 → 157,0 dan MAE uji 2025 turun 178,9 → 157,8 (R² 0,56 → 0,67). Model terpilih `tanpa_lag` berganti dari Random Forest ke XGBoost log. Untuk prodi dengan prodi sejenis, hasil praktis sama (validasi 130,0 → 131,0; uji 129,4 → 133,9).
+- `scripts/bandingkan_model.py` menghitung sendiri skor uji 2025 setiap konfigurasi (`hasil/uji_perbandingan_model.csv`) dan faktor terpenting model terpilih per kelompok fitur (`hasil/faktor_model.csv`). Skrip ini tidak menulis `evaluasi.csv`.
+- `scripts/siapkan_dasbor.py` membaca model terpilih dari `hasil/perbandingan_model.csv`, bukan daftar tetap. Angka pembanding dan estimasi 2026 dihitung ulang: cakupan rentang 80,9%; 1.291 / 7.930 / 578 prodi di atas / wajar / di bawah wajar.
+- `notebooks/00_baseline.ipynb` memakai `rumpun_bidang` untuk baseline rata-rata bidang dan dijalankan ulang; 15 baris baseline versi 3 tercatat di `evaluasi.csv`.
+- Tampilan profesional sederhana (`web/src/tema.css`): latar netral, kartu putih, satu aksen biru, huruf IBM Plex Sans, jarak lega. Teks penjelas dipangkas; penjelasan metode dikumpulkan di halaman Metode. Warna kategori angka pembanding tidak berubah.
+- Matriks *Bandingkan per kampus*: judul tabel menjelaskan isinya (pendaftar 2025; di bawahnya pendaftar per kursi dan perubahan sejak 2022; tepi biru = terbanyak), sel tetap ringkas.
+- **Bandingkan per jurusan**: di halaman Bandingkan pesaing, mode *Per jurusan* membandingkan satu jurusan kampus Anda dengan jurusan yang sama di sampai lima kampus (saran awal: sepulau, pendaftar terbanyak): tabel pendaftar, kursi, per kursi, perubahan sejak 2022, keterangan, peringkat, grafik tren 2021–2025, dan per kursi. Tombol *Bandingkan dengan pesaing* ada di detail jurusan kampus Anda. API `/api/banding-jurusan/{id_prodi}`.
+- **Sinyal keputusan** pada hasil jurusan baru: peminat per kursi dibanding rumpun, pesaing di provinsi/pulau, tren minat 2022–2025, kejenuhan, dan pendaftar dari provinsi kampus yang lari ke luar provinsi (aturan di K-29).
+- Saran nama jurusan diperbaiki: singkatan 2 huruf (AI, TI, SI, DKV, HI, dll.), kata yang belum selesai diketik, dan saran wajib cocok pada kata inti (bukan hanya Teknik/Teknologi/Rekayasa). Memperbaiki pola "AI" yang rusak sehingga sempat menyarankan jurusan berkata "Air".
+- Layar pemuatan saat menghitung perkiraan jurusan baru: animasi gelombang batang, tahapan proses yang dikerjakan server, bilah kemajuan, dan satu fakta data yang berganti; tampil minimal ±2,5 detik dan menghormati pengaturan kurangi gerakan.
+- Menu **Jurusan saya**: pengguna memilih satu jurusan di kampusnya (diingat peramban bersama kampus dan jalur) dan langsung melihat rincian jurusan itu; tombol *Jadikan jurusan saya* ada di halaman detail jurusan kampus Anda.
+- Situs menjadi **dashboard**: sidebar menu, filter global kampus dan jalur di bilah atas (berlaku di semua halaman dan diingat peramban), kartu KPI, grafik kolom per tahun, batang tersegmen kategori, dan grafik pesaing. Formulir jurusan baru memakai rumpun bidang dan menampilkan sebaran pendaftar jurusan se-rumpun. Tren dapat disaring per rumpun.
+
+**Dampak bagi anggota:** jalankan ulang notebook model masing-masing (`01_linear_regression`, `02_random_forest`, `03_xgboost`) di `main` terbaru tanpa mengubah konfigurasi, agar barisnya di `evaluasi.csv` menjadi versi 3. Baris versi 2 yang tersisa tidak boleh dibandingkan dengan versi 3 (K-22). Angka untuk presentasi: lihat tabel K-26 versi 3.
+
+---
+
+## [1.1.0] — 2026-11-26
+
+Dasbor Streamlit diganti situs React + FastAPI yang berfokus pada keputusan jurusan. Model dan angka evaluasi **tidak berubah**.
+
+### Ditambahkan
+- `api/` (FastAPI) dan `web/` (React 19 + Vite): situs Atlas Peminat PTN. Halaman baru Tren nasional dan Bandingkan; Kampus saya mendapat bagian *Perlu perhatian* dan kolom tren 2021–2025; detail jurusan mendapat *Sasaran promosi* dan *Unduh laporan (PDF)*. Rincian di `docs/SITUS_WEB.md`.
+- `api/analitik.py` dengan aturan deskriptif yang dicatat di [K-29](KEPUTUSAN_METODOLOGI.md#k-29): tren 2022→2025 dari kampus tetap, tanda peringatan dini, kursi tak terisi minimal, saran pesaing, dan provinsi belum tergarap.
+- Saran nama jurusan di formulir jurusan baru: tahan salah ketik dan istilah Inggris umum (contoh: "Artificial Inteligence" → Kecerdasan Artifisial). Fitur prodi sejenis (K-03) tidak berubah; saran hanya membantu pengguna memilih nama baku.
+- `scripts/jalankan_situs.py` dan `jalankan_situs.bat`: satu perintah untuk membangun tampilan dan menyalakan situs di http://127.0.0.1:8000.
+- Tanggal pengambilan data (7 September 2026) tampil di kaki situs.
+
+### Diubah
+- `requirements.txt`: versi scikit-learn (1.9.1), xgboost (3.4.1), dan joblib (1.6.0) dikunci; fastapi dan uvicorn ditambahkan. Cache model situs hanya terbaca dengan versi yang sama.
+- Label "386 jurusan baru 2026" di beranda dipecah per jalur (192 SNBT, 194 SNBP), karena 386 adalah gabungan jurusan × jalur.
+
+### Dihapus
+- Tidak ada. `dashboard/` (Streamlit) masih disimpan sampai tim setuju menghapusnya.
+
+**Dampak bagi anggota:** tidak ada perubahan pada fondasi, notebook, atau `hasil/evaluasi.csv`. Angka yang dipakai untuk menjawab pertanyaan tentang model masing-masing tetap berlaku. Pemisahan bidang ICT dari `teknik` masih usulan dan ditunda setelah presentasi.
+
+---
+
+## [1.0.0] — 2026-11-26
+
+Angka pembanding, estimasi prodi baru 2026, dan desain ulang dasbor.
+
+### Ditambahkan
+- `scripts/siapkan_dasbor.py` dan `hasil/dasbor/`: angka pembanding 2025 untuk 9.799 prodi dengan rentang wajar dari galat validasi ([K-27](KEPUTUSAN_METODOLOGI.md#k-27)); rentang memuat 81,9% prodi pada data uji 2025 (target 80%). Estimasi 386 prodi baru di katalog 2026 dari model final 2021–2025 ([K-28](KEPUTUSAN_METODOLOGI.md#k-28)). Peta 34 provinsi (GeoJSON berlisensi MIT, sumber BAKOSURTANAL/Dukcapil).
+- Dasbor "Atlas Peminat PTN" dengan lima halaman: Beranda (peta arus pendaftar SNBT 2025), Cek prodi, Asal pendaftar, Prodi baru 2026, dan Seberapa akurat?. Rincian, audit versi awal, dan token desain di `docs/DASHBOARD_STREAMLIT.md`.
+
+### Diubah
+- `dashboard/streamlit_app.py`, `dashboard/style.css`, `.streamlit/config.toml`: navigasi di atas, huruf Plus Jakarta Sans, palet divergen tervalidasi untuk kategori angka pembanding, pemisah ribuan titik. Menu lama Cari Jurusan dan Bandingkan Jurusan digantikan Cek prodi; Perkiraan Peminat yang kosong digantikan Prodi baru 2026.
+- `daya_tampung_kini` boleh dipakai sebagai daya tampung hanya untuk baris estimasi 2026 (K-28).
+- Bahasa dasbor diganti bahasa awam ("jurusan", "lebih ramai/sepi dari biasanya", "rata-rata meleset"), ditambah ilustrasi, piktogram orang per kursi, bar pengukur, dan peta provinsi bernomor yang menggantikan peta arus nasional yang sulit dibaca. Rincian di `docs/DASHBOARD_STREAMLIT.md`.
+
+---
+
 ## [0.9.0] — 2026-11-16
 
 Penggabungan hasil ketiga model dan pemilihan model sementara.

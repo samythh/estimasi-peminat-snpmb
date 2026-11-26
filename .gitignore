@@ -22,3 +22,8 @@ desktop.ini
 
 # Pengaturan lokal Claude Code
 .claude/settings.local.json
+
+# Situs web (React + FastAPI)
+api/.cache/
+web/node_modules/
+web/dist/

@@ -8,6 +8,11 @@ numpy==2.5.3
 matplotlib==3.11.1
 
 # Pemodelan (dibutuhkan mulai tahap fondasi & notebook)
-scikit-learn
-xgboost
+scikit-learn==1.9.1
+xgboost==3.4.1
+joblib==1.6.0
 notebook
+
+# Situs (API FastAPI; versi model harus sama agar cache api/.cache terbaca)
+fastapi==0.165.0
+uvicorn==0.54.0

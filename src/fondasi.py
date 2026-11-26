@@ -42,6 +42,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fitur_prodi_sejenis import tambah_fitur_sejenis  # noqa: E402
+from fitur_kelompok_bidang import petakan_rumpun  # noqa: E402
 
 AKAR = Path(__file__).resolve().parents[1]
 FILE_PANEL = AKAR / "data" / "olahan" / "snpmb_panel.csv"
@@ -55,7 +56,7 @@ RANDOM_STATE = 42
 # Dicatat di setiap baris hasil/evaluasi.csv. Baris tanpa versi berasal dari
 # fondasi 1 (dua skenario, sebelum fitur prodi sejenis) dan tidak boleh
 # dibandingkan dengan baris versi 2.
-VERSI_FONDASI = 2
+VERSI_FONDASI = 3          # 3: rumpun_bidang (K-30) menggantikan kelompok_bidang sebagai fitur
 TAHUN_LATIH = (2021, 2022, 2023, 2024)
 TAHUN_UJI = 2025
 SKENARIO = ("dengan_lag", "tanpa_lag", "tanpa_riwayat_sendiri")
@@ -68,7 +69,7 @@ TARGET = "peminat"
 FITUR_NUMERIK = ["daya_tampung", "jumlah_prodi_ptn"]
 FITUR_BINER = ["is_ptnbh", "is_akademik", "is_vokasi", "is_ptkin",
                "is_pendidikan", "is_psdku"]
-FITUR_KATEGORIK = ["jenjang", "portofolio", "kelompok_bidang", "provinsi", "jalur"]
+FITUR_KATEGORIK = ["jenjang", "portofolio", "rumpun_bidang", "provinsi", "jalur"]
 FITUR_LAG = ["peminat_lag1", "daya_tampung_lag1"]
 FITUR_SEJENIS = ["rata_peminat_prodi_sejenis_lag1", "jumlah_ptn_punya_prodi_sejenis_lag1"]
 FITUR_RASIO = ["rasio_peminat_vs_sejenis_lag1"]
@@ -145,7 +146,9 @@ def _panel_pemodelan():
                                   & (df["tahun"] >= TAHUN_REZIM_VOKASI_SNBT)).astype(int)
     df["is_lintas_rezim_vokasi_snbt"] = (vokasi_snbt
                                          & (df["tahun"] == TAHUN_REZIM_VOKASI_SNBT)).astype(int)
-    return tambah_fitur_sejenis(df)
+    df = tambah_fitur_sejenis(df)
+    df["rumpun_bidang"] = [petakan_rumpun(n, k) for n, k in zip(df["prodi_normal"], df["kelompok_bidang"])]
+    return df
 
 
 def _nama_kolom_aman(nama):
@@ -280,7 +283,7 @@ def info_baris(X):
     """
     kunci = ["id_prodi", "jalur", "tahun"]
     info = _panel_pemodelan()[kunci + ["id_ptn", "ptn_nama", "prodi", "prodi_normal",
-                                       "jenjang", "kelompok_bidang", "provinsi",
+                                       "jenjang", "kelompok_bidang", "rumpun_bidang", "provinsi",
                                        "is_rezim_vokasi_snbt", "is_lintas_rezim_vokasi_snbt"]]
     return (X.index.to_frame(index=False)
              .merge(info, on=kunci, how="left", validate="one_to_one")
@@ -490,9 +493,9 @@ def _ringkasan():
     for skenario in SKENARIO:
         X, *_ = muat_data(skenario, verbose=False)
         print(f"Fitur {skenario} (gabungan, {X.shape[1]}):",
-              [c for c in X.columns if not re.match(r"(jenjang|portofolio|kelompok_bidang|"
+              [c for c in X.columns if not re.match(r"(jenjang|portofolio|rumpun_bidang|"
                                                      r"provinsi|jalur)_", c)],
-              "+ one-hot jenjang, portofolio, kelompok_bidang, provinsi, jalur")
+              "+ one-hot jenjang, portofolio, rumpun_bidang, provinsi, jalur")
 
 
 def _tinjau_psdku():

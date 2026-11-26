@@ -1,0 +1,3 @@
+﻿dasar,model,kuantil_bawah,kuantil_atas
+tanpa_riwayat_sendiri,xgboost (log),-0.7881,0.668
+tanpa_lag,xgboost (log),-1.076,0.7802

@@ -18,7 +18,7 @@ Panduan untuk Claude Code. Detail lengkap ada di `docs/`; berkas ini memuat hal 
 | `docs/PEMBAGIAN_TUGAS.md` | Sebelum mengambil tugas; cek pemilik, status, dependensi, dan keluaran wajib |
 | `docs/PANDUAN_ANGGOTA.md` | Sebelum mengerjakan tugas anggota; ikuti panduan pribadi dan daftar pemeriksaannya |
 | `docs/KAMUS_DATA.md` | Memilih fitur; kolom *Status fitur* menentukan yang boleh dan dilarang |
-| `docs/KEPUTUSAN_METODOLOGI.md` | Sebelum mengubah keputusan metodologis K-01–K-26 |
+| `docs/KEPUTUSAN_METODOLOGI.md` | Sebelum mengubah keputusan metodologis K-01–K-30 |
 | `docs/CHANGELOG.md` | Setiap perubahan penting pada data, kode, model, hasil, dokumen, presentasi, tugas, atau jalur **wajib** dicatat di sini |
 
 ## Aturan dokumentasi dan batas tugas
@@ -35,12 +35,14 @@ Panduan untuk Claude Code. Detail lengkap ada di `docs/`; berkas ini memuat hal 
 src/             ambil_data_snpmb.py, fitur_kelompok_bidang.py, fitur_prodi_sejenis.py, fondasi.py
 analisis/        analisis & grafik contoh Unand
 notebooks/       00_baseline.ipynb, template_model.ipynb, 01_linear_regression, 02_random_forest, 03_xgboost
-scripts/         bandingkan_model.py, contoh_prediksi.py, jalankan_xgboost.py, validasi_xgboost.py
-dashboard/       streamlit_app.py (Duha)
+scripts/         bandingkan_model.py, contoh_prediksi.py, siapkan_dasbor.py, jalankan_xgboost.py, validasi_xgboost.py
+api/             main.py (FastAPI), layanan.py (data & model final), analitik.py (tren, peringatan, pesaing, promosi)
+web/             situs React + Vite "Atlas Peminat PTN" (src/, build ke web/dist)
+dashboard/       streamlit_app.py: versi lama, digantikan web/ (lihat docs/SITUS_WEB.md)
 data/mentah/     mentah_snbp.json, mentah_snbt.json   — JANGAN DIUBAH
 data/olahan/     snpmb_panel.csv (43.449 baris, 24 kolom), peminat_provinsi_snbt.csv
 data/contoh_unand/
-hasil/           evaluasi.csv, perbandingan_model.csv, dan grafik/
+hasil/           evaluasi.csv, perbandingan_model.csv, dasbor/ (data jadi dasbor), dan grafik/
 ```
 
 Jalur di kode selalu relatif terhadap akar proyek: `AKAR = Path(__file__).resolve().parents[1]`.
@@ -53,6 +55,8 @@ python src/ambil_data_snpmb.py --paksa-unduh semua   # unduh ulang ±10 menit
 python src/fitur_kelompok_bidang.py                  # mode tinjau pemetaan bidang
 python src/fitur_prodi_sejenis.py --uji              # uji fitur prodi sejenis
 python scripts/bandingkan_model.py                   # validasi & pemilihan model (±10 menit)
+python scripts/siapkan_dasbor.py                     # data dasbor: angka pembanding & prodi baru 2026 (±10 menit)
+python scripts/jalankan_situs.py                     # situs Atlas Peminat PTN di http://127.0.0.1:8000 (atau klik jalankan_situs.bat)
 python analisis/analisa_tren_unand.py SNBT
 ```
 
@@ -83,5 +87,6 @@ Windows 11, Python 3.13. Dependensi proyek tercantum di `requirements.txt`, term
 - 21 entri fakultas ITB (`is_fakultas = 1`) dikeluarkan dari pemodelan.
 - Peminat vokasi SNBT melonjak mulai 2024 (penyebab belum diketahui). Skenario berbasis t−1 memakai penanda lintas rezim (tahun = 2024), bukan tahun ≥ 2024 (K-19).
 - Hasil `evaluasi.csv` hanya setara dalam `versi_fondasi` yang sama (K-22).
+- Fondasi versi 3: fitur bidang adalah `rumpun_bidang` (36 rumpun, dihitung saat dimuat, tidak ada di panel CSV), bukan `kelompok_bidang` (K-30). Model terpilih dibaca dari `hasil/perbandingan_model.csv`; jalankan `bandingkan_model.py` sebelum `siapkan_dasbor.py`.
 - Skenario prodi baru (`tanpa_lag`, `tanpa_riwayat_sendiri`) dinilai dengan lipatan kelompok prodi lewat `latih_dan_prediksi()`; pembagian waktu saja membuat skornya 20–29% terlalu optimistis (K-24).
 - Pencocokan kata kunci harus di **awal kata**; substring polos terbukti salah (`IKAN` di *PENDIDIKAN*/*PERBAIKAN*).

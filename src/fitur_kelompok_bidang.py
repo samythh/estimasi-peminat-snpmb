@@ -282,6 +282,118 @@ def bangun(df):
     return df
 
 
+
+# --------------------------------------------------------------------------
+# Rumpun bidang (K-30, fondasi versi 3)
+# --------------------------------------------------------------------------
+# kelompok_bidang (K-08) terlalu kasar: "teknik" memuat Informatika sampai
+# Teknik Kelautan. Setiap kelompok dipecah lagi menjadi rumpun yang diadaptasi
+# dari bidang sempit ISCED-F 2013, dengan kata kunci di AWAL KATA pada
+# prodi_normal. Aturan pertama yang cocok menang; yang tidak cocok jatuh ke
+# rumpun bawaan kelompoknya, jadi setiap prodi selalu punya rumpun dan rumpun
+# selalu berada di dalam satu kelompok_bidang. Seni, pariwisata, dan olahraga
+# tidak dipecah. Aturan ditulis sebelum diuji ke model (lihat K-30).
+ATURAN_RUMPUN = {
+    "teknik": [
+        ("teknik_kebumian_tambang", ["GEOLOGI", "PERTAMBANGAN", "TAMBANG", "PERMINYAKAN", "GEOFISIKA", "MIGAS", "PANAS BUMI", "MINYAK"]),
+        ("teknik_kelautan_perkapalan", ["PERKAPALAN", "KAPAL", "KELAUTAN", "NAUTIKA", "PELAYARAN", "OSEAN", "PELABUHAN", "LAUT", "LEPAS PANTAI"]),
+        ("teknik_sipil_arsitektur", ["SIPIL", "ARSITEKTUR", "PERENCANAAN WILAYAH", "WILAYAH", "KOTA", "KONSTRUKSI", "JALAN", "JEMBATAN",
+                                     "BANGUNAN", "LANSKAP", "GEODESI", "GEOMATIKA", "PENGINDERAAN", "GEOGRAFIS", "LINGKUNGAN", "PERUMAHAN", "IRIGASI", "AIR", "SURVEI", "SURVEY", "PEMETAAN", "PENGAIRAN", "TATA RUANG", "PERTANAHAN", "TRANSPORTASI"]),
+        ("teknik_elektro_energi", ["ELEKTRO", "LISTRIK", "ELEKTRONIKA", "TELEKOMUNIKASI", "MEKATRONIKA", "OTOMASI", "INSTRUMENTASI",
+                                   "ENERGI", "PEMBANGKIT", "ROBOTIKA", "KONTROL", "FISIKA", "BIOMEDI", "AVIONIK"]),
+        ("teknik_informatika_komputer", ["INFORMATIKA", "KOMPUTER", "KOMPUTASI", "PERANGKAT LUNAK", "INFORMASI", "SIBER", "INTERNET",
+                                         "MULTIMEDIA", "KECERDASAN", "DATA", "JARINGAN", "GAME", "DIGITAL", "BIOINFORMATIKA", "STEI", "PERMAINAN"]),
+        ("teknik_mesin_industri_kimia", ["MESIN", "INDUSTRI", "MANUFAKTUR", "OTOMOTIF", "ALAT BERAT", "KIMIA", "METALURGI", "MATERIAL",
+                                         "PENGELASAN", "LOGISTIK", "PENDINGIN", "PERAWATAN", "PRODUKSI", "POLIMER", "TEKSTIL",
+                                         "PERKERETAAPIAN", "PENERBANGAN", "DIRGANTARA", "AERONAUTIKA", "TEKNIKA", "MEKANIK", "FABRIKASI", "PERANCANGAN", "GRAFIKA", "CETAK", "PENGEMASAN", "PERKAKAS", "PENGECORAN", "LOGAM", "KOSMETIK", "BIOPROSES", "PULP", "NUKLIR", "NANO", "KESELAMATAN"]),
+    ],
+    "sains": [
+        ("sains_matematika_data", ["MATEMATIKA", "STATISTIKA", "AKTUARIA", "DATA", "KOMPUTASI", "ASURANSI"]),
+    ],
+    "kesehatan": [
+        ("kesehatan_hewan", ["HEWAN", "VETERINER"]),
+        ("kesehatan_kedokteran", ["KEDOKTERAN", "GIGI", "DOKTER"]),
+        ("kesehatan_keperawatan_kebidanan", ["KEPERAWATAN", "KEBIDANAN", "PERAWAT", "BIDAN"]),
+    ],
+    "ekonomi": [
+        ("ekonomi_akuntansi_keuangan", ["AKUNTANSI", "KEUANGAN", "PERBANKAN", "PAJAK", "PERPAJAKAN", "ASURANSI", "FISKAL"]),
+        ("ekonomi_ilmu_ekonomi", ["EKONOMI"]),
+    ],
+    "sosial_humaniora": [
+        ("sosial_hukum", ["HUKUM", "KRIMINOLOGI"]),
+        ("sosial_psikologi", ["PSIKOLOGI"]),
+        ("sosial_komunikasi_informasi", ["KOMUNIKASI", "JURNALISTIK", "MEDIA", "HUBUNGAN MASYARAKAT", "PENERBITAN", "PERPUSTAKAAN",
+                                         "ARSIP", "KEARSIPAN", "INFORMASI", "PENYIARAN", "HUMAS"]),
+        ("sosial_bahasa_budaya", ["SASTRA", "BAHASA", "LINGUISTIK", "SEJARAH", "ANTROPOLOGI", "ARKEOLOGI", "FILSAFAT", "BUDAYA",
+                                  "KEBUDAYAAN", "HUMANITAS", "KAJIAN"]),
+    ],
+    "pertanian": [
+        ("pertanian_perikanan_kelautan", ["IKAN", "PERIKANAN", "AKUAKULTUR", "KELAUTAN", "PERAIRAN", "AKUATIK", "BAHARI", "PESISIR", "BUDIDAYA LAUT"]),
+        ("pertanian_peternakan", ["TERNAK", "PETERNAKAN", "PAKAN", "UNGGAS"]),
+        ("pertanian_kehutanan", ["HUTAN", "KEHUTANAN", "EKOWISATA", "KAYU", "SILVIKULTUR"]),
+        ("pertanian_tanaman", ["TANAMAN", "AGROTEKNOLOGI", "AGRONOMI", "TANAH", "PROTEKSI", "PERKEBUNAN", "HORTIKULTURA",
+                               "BENIH", "PERBENIHAN", "PEMULIAAN", "AGROEKOTEKNOLOGI"]),
+        ("pertanian_pangan_agroindustri", ["PANGAN", "HASIL PERTANIAN", "INDUSTRI PERTANIAN", "AGROINDUSTRI", "TEKNIK PERTANIAN",
+                                           "KETEKNIKAN", "BIOSISTEM", "HASIL PERKEBUNAN", "PENGOLAHAN", "MEKANISASI", "TATA AIR", "MESIN PERTANIAN", "PRESISI", "SMART", "LAHAN"]),
+    ],
+    "pendidikan": [
+        ("pendidikan_guru_sd_paud", ["GURU SEKOLAH DASAR", "ANAK USIA DINI", "PAUD", "PGSD", "KHUSUS", "LUAR BIASA"]),
+        ("pendidikan_mipa", ["MATEMATIKA", "FISIKA", "KIMIA", "BIOLOGI", "ILMU PENGETAHUAN ALAM", "IPA", "SAINS"]),
+        ("pendidikan_bahasa", ["BAHASA", "SASTRA"]),
+        ("pendidikan_olahraga", ["JASMANI", "OLAHRAGA", "KEPELATIHAN"]),
+        ("pendidikan_teknik_vokasi", ["TEKNIK", "INFORMATIKA", "TEKNOLOGI INFORMASI", "KOMPUTER", "OTOMOTIF", "BOGA", "BUSANA",
+                                      "RIAS", "VOKASIONAL", "MULTIMEDIA", "KESEJAHTERAAN KELUARGA", "SISTEM DAN TEKNOLOGI", "KELAUTAN"]),
+    ],
+}
+RUMPUN_BAWAAN = {
+    "teknik": "teknik_lain", "sains": "sains_alam", "kesehatan": "kesehatan_lain", "ekonomi": "ekonomi_manajemen_bisnis",
+    "sosial_humaniora": "sosial_politik_pemerintahan", "pertanian": "pertanian_agribisnis",
+    "pendidikan": "pendidikan_sosial_lain", "seni": "seni", "pariwisata": "pariwisata", "olahraga": "olahraga",
+}
+LABEL_RUMPUN = {
+    "teknik_informatika_komputer": "Informatika & komputer", "teknik_elektro_energi": "Elektro & energi",
+    "teknik_mesin_industri_kimia": "Mesin, industri & kimia", "teknik_sipil_arsitektur": "Sipil, arsitektur & perencanaan",
+    "teknik_kebumian_tambang": "Kebumian & pertambangan", "teknik_kelautan_perkapalan": "Kelautan & perkapalan",
+    "teknik_lain": "Teknik lainnya",
+    "sains_matematika_data": "Matematika, statistika & data", "sains_alam": "Sains alam",
+    "kesehatan_kedokteran": "Kedokteran & kedokteran gigi", "kesehatan_keperawatan_kebidanan": "Keperawatan & kebidanan",
+    "kesehatan_hewan": "Kesehatan hewan", "kesehatan_lain": "Farmasi, gizi, kesmas & lainnya",
+    "ekonomi_akuntansi_keuangan": "Akuntansi & keuangan", "ekonomi_ilmu_ekonomi": "Ilmu ekonomi",
+    "ekonomi_manajemen_bisnis": "Manajemen & bisnis",
+    "sosial_hukum": "Hukum", "sosial_psikologi": "Psikologi", "sosial_komunikasi_informasi": "Komunikasi & informasi",
+    "sosial_bahasa_budaya": "Bahasa, sastra & budaya", "sosial_politik_pemerintahan": "Politik, pemerintahan & sosial",
+    "pertanian_tanaman": "Tanaman & perkebunan", "pertanian_perikanan_kelautan": "Perikanan & kelautan",
+    "pertanian_peternakan": "Peternakan", "pertanian_kehutanan": "Kehutanan",
+    "pertanian_pangan_agroindustri": "Pangan & keteknikan pertanian", "pertanian_agribisnis": "Agribisnis & penyuluhan",
+    "pendidikan_guru_sd_paud": "Guru SD, PAUD & pendidikan khusus", "pendidikan_mipa": "Pendidikan MIPA",
+    "pendidikan_bahasa": "Pendidikan bahasa", "pendidikan_olahraga": "Pendidikan olahraga",
+    "pendidikan_teknik_vokasi": "Pendidikan teknik & vokasi", "pendidikan_sosial_lain": "Pendidikan sosial & lainnya",
+    "seni": "Seni & desain", "pariwisata": "Pariwisata", "olahraga": "Olahraga",
+}
+# Kata kunci di awal kata: tidak didahului huruf/angka (setara  untuk nama prodi).
+POLA_RUMPUN = {k: [(r, re.compile(r"(?<![A-Z0-9])(?:" + "|".join(re.escape(w) for w in kata) + r")"))
+                   for r, kata in v] for k, v in ATURAN_RUMPUN.items()}
+
+
+def petakan_rumpun(prodi_normal, kelompok):
+    """Rumpun bidang dari nama baku prodi (prodi_normal) dan kelompok_bidang-nya."""
+    nama = str(prodi_normal or "").upper()
+    for rumpun, pola in POLA_RUMPUN.get(kelompok, []):
+        if pola.search(nama):
+            return rumpun
+    return RUMPUN_BAWAAN.get(kelompok, kelompok)
+
+
+def kelompok_dari_rumpun(rumpun):
+    """Kelompok_bidang induk sebuah rumpun."""
+    for k, v in ATURAN_RUMPUN.items():
+        if rumpun in [r for r, _ in v]:
+            return k
+    for k, r in RUMPUN_BAWAAN.items():
+        if r == rumpun:
+            return k
+    return None
+
 def tinjau(df):
     unik = df.drop_duplicates("id_prodi")[
         ["id_prodi", "prodi", "ptn_nama", "kelompok_bidang", "is_fakultas"]].copy()
