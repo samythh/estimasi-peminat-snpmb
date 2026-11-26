@@ -13,6 +13,7 @@ const IKON = {
   jurusan: ik(<><path d="M4 6.5 12 3l8 3.5-8 3.5z" /><path d="M7 8v5c0 1.7 2.2 3 5 3s5-1.3 5-3V8" /><path d="M20 6.5V12" /></>),
   rencana: ik(<><circle cx="12" cy="12" r="8" /><path d="M12 8v8M8 12h8" /></>),
   peta: ik(<><path d="M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11z" /><circle cx="12" cy="10" r="2.2" /></>),
+  alur: ik(<><circle cx="5" cy="6" r="2" /><circle cx="19" cy="6" r="2" /><circle cx="12" cy="18" r="2" /><path d="M7 6h10M6 8l5 8M18 8l-5 8" /></>),
   metode: ik(<><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16v.5" /></>),
   menu: ik(<path d="M4 7h16M4 12h16M4 17h16" />),
 }
@@ -20,7 +21,7 @@ const MENU = [
   { judul: null, isi: [['/', 'Ringkasan nasional', 'ringkasan'], ['/tren', 'Tren jurusan', 'tren']] },
   { judul: 'Kampus Anda', isi: [['/kampus', 'Kampus saya', 'kampus'], ['/jurusan-saya', 'Jurusan saya', 'jurusan'], ['/banding', 'Bandingkan pesaing', 'banding']] },
   { judul: 'Perencanaan', isi: [['/rencana', 'Jurusan baru', 'rencana'], ['/peta', 'Peta pendaftar', 'peta']] },
-  { judul: 'Tentang data', isi: [['/metode', 'Metode & akurasi', 'metode']] },
+  { judul: 'Tentang data', isi: [['/cara-kerja', 'Cara kerja', 'alur'], ['/metode', 'Metode & akurasi', 'metode']] },
 ]
 const JALUR_PENDEK = { SNBT: 'SNBT', SNBP: 'SNBP' }
 const tanggal = (iso) => new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })

@@ -13,6 +13,7 @@ import Metode from './halaman/Metode.jsx'
 import Tren from './halaman/Tren.jsx'
 import Banding from './halaman/Banding.jsx'
 import JurusanSaya from './halaman/JurusanSaya.jsx'
+import CaraKerja from './halaman/CaraKerja.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -29,6 +30,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="tren" element={<Tren />} />
           <Route path="banding" element={<Banding />} />
           <Route path="jurusan-saya" element={<JurusanSaya />} />
+          <Route path="cara-kerja" element={<CaraKerja />} />
           <Route path="*" element={<div className="bungkus halaman"><h1 className="judul-hal">Halaman tidak ditemukan</h1><p className="pengantar">Alamat ini tidak ada. Kembali ke <a href="/">beranda</a>.</p></div>} />
         </Route>
       </Routes>

@@ -28,6 +28,7 @@ Situs ini menggantikan dasbor Streamlit pada 2026-11-26 dan berbentuk dashboard:
 | `/jurusan/:id` | Vonis K-27, riwayat vs median kampus lain, peringkat, peta kampus, **Sasaran promosi** (SNBT). Tombol *Unduh laporan (PDF)* memakai tata letak cetak |
 | `/rencana` | Formulir jurusan baru: saran nama dari katalog (tahan salah ketik, istilah Inggris umum), **model dipanggil langsung** lewat `POST /api/perkiraan`, variasi jumlah kursi, daftar 386 prodi baru 2026 |
 | `/peta` | Arus pendaftar per provinsi, dan asal pendaftar satu jurusan |
+| `/cara-kerja` | Alur kerja 8 langkah: ambil data, rapikan, susun ciri, tiga keadaan jurusan, latih dan uji, pilih model, angka pembanding, tampil di situs |
 | `/metode` | Galat per keadaan prodi, perbandingan model, faktor terpenting, batasan |
 
 ## API
