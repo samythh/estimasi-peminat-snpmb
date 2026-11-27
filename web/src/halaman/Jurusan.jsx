@@ -119,6 +119,23 @@ export default function Jurusan({ idTetap, tertanam = false }) {
         <Pengukur nyata={j.peminat_2025} tebak={j.estimasi} bawah={j.batas_bawah} atas={j.batas_atas} />
       </section>
 
+      {data.perkiraan_2026 && (() => {
+        const p = data.perkiraan_2026
+        const ubahKursi = p.kursi_2026 != null && p.kursi_2025 != null ? p.kursi_2026 - p.kursi_2025 : null
+        return (
+          <section className="kartu kartu-2026">
+            <h3>Perkiraan 2026</h3>
+            <div className="baris-2026">
+              <div><span className="lbl">Pendaftar</span><b className="angka">±{angka(p.estimasi)}</b><small>kisaran {angka(p.bawah)}–{angka(p.atas)}</small></div>
+              <div><span className="lbl">Kursi 2026</span><b className="angka">{p.kursi_2026 == null ? '–' : angka(p.kursi_2026)}</b>
+                <small>{ubahKursi == null ? 'belum tercatat' : ubahKursi === 0 ? 'sama dengan 2025' : `${ubahKursi > 0 ? '+' : '−'}${angka(Math.abs(ubahKursi))} dari 2025`}</small></div>
+              <div><span className="lbl">Pendaftar per kursi</span><b className="angka">{p.per_kursi_2026 == null ? '–' : `±${angka(p.per_kursi_2026)}`}</b><small>bila pendaftar sama dengan 2025</small></div>
+            </div>
+            <p className="catatan">Sama dengan pendaftar 2025: cara paling tepat untuk jurusan lama (rata-rata meleset ±{angka(p.mae_2025)} pada uji 2025). Data pendaftar 2026 belum dibuka SNPMB.</p>
+          </section>
+        )
+      })()}
+
       <div className="grid-2" style={{ marginTop: 20 }}>
         <div className="panel">
           {j.daya_tampung_2025 > 0

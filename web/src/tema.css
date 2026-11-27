@@ -178,3 +178,13 @@ h2.bagian { font-size: 1.05rem; font-weight: 600; letter-spacing: -.005em; margi
 .tautan-langkah { display: inline-block; margin-top: 12px; font-size: .88rem; font-weight: 500; color: var(--tarum); text-decoration: none; }
 .tautan-langkah:hover { text-decoration: underline; }
 @media (max-width: 600px) { .alur { display: none; } }
+
+/* perkiraan tahun depan */
+.kartu-2026 { margin-top: 20px; }
+.baris-2026 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.baris-2026 > div { display: flex; flex-direction: column; gap: 2px; }
+.baris-2026 .lbl { font-size: .82rem; color: var(--tinta-2); font-weight: 500; }
+.baris-2026 b { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; }
+.baris-2026 small { font-size: .8rem; color: var(--tinta-3); }
+.kartu-2026 .catatan { margin-top: 14px; }
+@media (max-width: 600px) { .baris-2026 { grid-template-columns: minmax(0, 1fr); } }

@@ -416,3 +416,45 @@ def banding_jurusan(id_prodi: int, jalur: str, ids: list[int] | None) -> dict | 
             "tersedia": [{"id_ptn": int(i), "nama": nama.get(int(i), n.title())}
                          for i, n in lain.drop_duplicates("id_ptn")[["id_ptn", "ptn_nama"]].values],
             "baris": baris}
+
+
+# --------------------------------------------------------------------------
+# Perkiraan tahun depan untuk jurusan lama (K-31): aturan K-26, "sama dengan tahun lalu"
+# --------------------------------------------------------------------------
+@lru_cache(maxsize=1)
+def kisaran_tahun_depan() -> dict:
+    """Kuantil galat log1p(t) - log1p(t-1) pada tahun validasi 2023-2024, dan cakupannya di uji 2025."""
+    d = lebar()
+    galat = []
+    for t in (2023, 2024):
+        m = d[f"p{t}"].notna() & d[f"p{t - 1}"].notna()
+        galat.append(np.log1p(d.loc[m, f"p{t}"]) - np.log1p(d.loc[m, f"p{t - 1}"]))
+    g = pd.concat(galat)
+    q10, q90 = float(np.quantile(g, 0.10)), float(np.quantile(g, 0.90))
+    m = d.p2025.notna() & d.p2024.notna()
+    bawah = (1 + d.loc[m, "p2024"]) * np.exp(q10) - 1
+    atas = (1 + d.loc[m, "p2024"]) * np.exp(q90) - 1
+    cakupan = float(((d.loc[m, "p2025"] >= bawah) & (d.loc[m, "p2025"] <= atas)).mean())
+    mae = float(np.mean(np.abs(d.loc[m, "p2025"] - d.loc[m, "p2024"])))
+    return {"q10": q10, "q90": q90, "cakupan_2025": cakupan, "mae_2025": mae}
+
+
+def perkiraan_tahun_depan(id_prodi: int, jalur: str) -> dict | None:
+    lb = lebar().set_index(["id_prodi", "jalur"])
+    if (id_prodi, jalur) not in lb.index:
+        return None
+    w = lb.loc[(id_prodi, jalur)]
+    if not np.isfinite(w.p2025):
+        return None
+    k = kisaran_tahun_depan()
+    kat = L.katalog()
+    kursi = kat[kat.id_prodi.eq(id_prodi) & kat.jalur.eq(jalur)].daya_tampung_kini
+    kursi_2026 = float(kursi.iloc[0]) if len(kursi) and pd.notna(kursi.iloc[0]) else None
+    est = float(w.p2025)
+    return {
+        "tahun": 2026, "estimasi": est,
+        "bawah": float((1 + est) * np.exp(k["q10"]) - 1), "atas": float((1 + est) * np.exp(k["q90"]) - 1),
+        "kursi_2026": kursi_2026, "kursi_2025": None if not np.isfinite(w.k2025) else float(w.k2025),
+        "per_kursi_2026": est / kursi_2026 if kursi_2026 else None,
+        "cakupan_2025": k["cakupan_2025"], "mae_2025": k["mae_2025"],
+    }

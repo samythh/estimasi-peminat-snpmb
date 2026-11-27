@@ -146,6 +146,7 @@ def jurusan(id_prodi: int, jalur: str = Query("SNBT")):
                                         "daya_tampung_2025", "estimasi", "kategori", "lon", "lat"]]
                                .sort_values("peminat_2025", ascending=False)),
         "ada_asal": jalur == "SNBT",
+        "perkiraan_2026": bersih(A.perkiraan_tahun_depan(id_prodi, jalur)),
     }
 
 

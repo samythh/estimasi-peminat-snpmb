@@ -313,6 +313,13 @@ Pada data uji 2025, model terpilih `tanpa_lag` turun dari 178,92 (Random Forest,
 **Dampak:** `evaluasi.csv` versi 3 hanya setara dengan versi 3 (K-22). Baseline versi 3 sudah dicatat dari `00_baseline.ipynb`; ketiga notebook model perlu dijalankan ulang pemiliknya agar barisnya ikut versi 3. Konfigurasi model tidak berubah.
 **Implementasi:** `src/fitur_kelompok_bidang.py` (`petakan_rumpun`, `LABEL_RUMPUN`), `src/fondasi.py` (`rumpun_bidang` di `_panel_pemodelan()` dan `FITUR_KATEGORIK`), `scripts/bandingkan_model.py`, `scripts/siapkan_dasbor.py`, `api/`.
 
+### K-31 · Perkiraan tahun depan untuk jurusan lama
+**Keputusan:** halaman detail jurusan menampilkan perkiraan pendaftar 2026 untuk prodi yang punya pendaftar 2025, memakai cara terpilih K-26 untuk skenario `dengan_lag`: sama dengan pendaftar tahun lalu (2025). Kisarannya adalah kuantil ke-10 dan ke-90 galat `log1p(t) − log1p(t−1)` pada tahun validasi 2023–2024: −0,405 sampai 0,535, kira-kira ×0,67 sampai ×1,71. Pada uji 2025 kisaran ini memuat 86,5% prodi dan rata-rata meleset ±68 orang. Kursi 2026 (`daya_tampung_kini`) ditampilkan bersama pendaftar per kursi bila pendaftar sama dengan 2025; kursi itu tidak mengubah perkiraan.
+**Alasan:** untuk prodi dengan riwayat, belum ada model yang lebih akurat daripada lag-1 (K-26). Kisaran dari galat validasi mengikuti cara K-27.
+*Ditolak:* menebak 2027 dari tebakan 2026 (galat bertumpuk; data 2023–2025 menunjukkan galat dua tahun ke depan ±107 vs ±82 untuk satu tahun). Perkiraan 2027 menunggu data pendaftar 2026 dibuka SNPMB.
+**Keterbatasan:** lonjakan vokasi SNBT 2024 ikut melebarkan kisaran; perkiraan 2026 baru dapat diperiksa setelah data 2026 terbit.
+**Implementasi:** `api/analitik.py` (`kisaran_tahun_depan`, `perkiraan_tahun_depan`), `/api/jurusan/{id_prodi}` kolom `perkiraan_2026`.
+
 ---
 
 ## Hal yang masih terbuka
