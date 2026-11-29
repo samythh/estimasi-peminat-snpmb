@@ -11,6 +11,9 @@ Format: `[versi] — tanggal`, lalu kelompok *Ditambahkan*, *Diubah*, *Diperbaik
 ### Diubah
 - **Arah arus di Peta pendaftar**: setiap garis kini memiliki jejak tipis, garis putus-putus yang bergerak dari asal ke tujuan, dan mata panah di sepanjang garis. Di bawah setiap peta ada keterangan arah (mode provinsi: provinsi asal → provinsi kampus tujuan; mode jurusan: provinsi asal pendaftar → provinsi kampus). Animasi dimatikan bila peramban mengaktifkan pengaturan kurangi gerakan. Data dan angka tidak berubah.
 
+### Diperbaiki
+- **Nama kampus saat titik di peta disorot** (detail jurusan, *Peta kampus yang membuka jurusan ini*): sebelumnya teks popup titik tertimpa nama provinsi di bawahnya. Kini popup menampilkan nama kampus (tebal), pendaftar 2025, keterangan, dan tanda *kampus ini*; titik yang bertumpuk didaftar semua (maksimal enam, sisanya disebut jumlahnya).
+
 ---
 
 ## [1.2.0] — 2026-11-26

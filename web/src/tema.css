@@ -194,3 +194,10 @@ h2.bagian { font-size: 1.05rem; font-weight: 600; letter-spacing: -.005em; margi
 .arah-peta .panah-arah { color: #B57C08; font-weight: 700; margin: 0 4px; }
 .arah-peta .titik-asal { width: 12px; height: 12px; border-radius: 50%; background: #B57C08; border: 2px solid #fff; box-shadow: 0 0 0 1px #B57C08; display: inline-block; }
 .arah-peta .nomor-tujuan { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--tarum); background: var(--kertas); display: inline-block; }
+
+/* Isi popup titik kampus di peta */
+.popup-titik { display: grid; gap: 6px; }
+.popup-titik div { display: grid; gap: 1px; }
+.popup-titik strong { font-weight: 600; color: var(--tinta); }
+.popup-titik span { font-size: .8rem; color: var(--tinta-2); }
+.popup-titik em { font-size: .78rem; color: var(--tinta-3); font-style: normal; }

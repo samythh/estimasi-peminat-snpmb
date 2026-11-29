@@ -85,7 +85,7 @@ export default function Jurusan({ idTetap, tertanam = false }) {
     return {
       titik: data.kampus_lain.map((k) => ({
         posisi: [k.lon, k.lat], warna: KATEGORI[k.kategori].warna, r: 5 + 13 * Math.sqrt(k.peminat_2025 / maks),
-        judul: `${k.kampus}: ${angka(k.peminat_2025)} pendaftar, ${KATEGORI[k.kategori].label.toLowerCase()}`, tebal: k.id_prodi === Number(id),
+        judul: k.kampus, keterangan: `${angka(k.peminat_2025)} pendaftar 2025 · ${KATEGORI[k.kategori].label.toLowerCase()}${k.id_prodi === Number(id) ? ' · kampus ini' : ''}`, tebal: k.id_prodi === Number(id),
       })),
     }
   }, [data, id])

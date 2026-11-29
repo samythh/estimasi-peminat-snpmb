@@ -216,7 +216,7 @@ function lengkung(a, b, n = 32) {
    arus: [{dari:[lon,lat], ke:[lon,lat], lebar}]
    nomor: [{posisi:[lon,lat], teks, judul}]
    asal: [lon,lat] | null
-   titik: [{posisi, warna, r, judul, tebal}]
+   titik: [{posisi, warna, r, judul, keterangan, tebal}]
    bingkai: [[lon,lat],[lon,lat]] */
 export function Peta({ warnaProvinsi = {}, teksProvinsi = {}, warna = '#2B3A8C', arus = [], nomor = [], asal = null, titik = [], bingkai, interaktif = true, kelas = '' }) {
   const wadah = useRef(null)
@@ -266,16 +266,32 @@ export function Peta({ warnaProvinsi = {}, teksProvinsi = {}, warna = '#2B3A8C',
       m.addLayer({ id: 'titik', type: 'circle', source: 'titik', paint: {
         'circle-color': ['get', 'warna'], 'circle-radius': ['get', 'r'], 'circle-opacity': 0.88,
         'circle-stroke-color': ['case', ['get', 'tebal'], '#17233A', '#FFFFFF'], 'circle-stroke-width': ['case', ['get', 'tebal'], 3, 1] } })
-      const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 })
-      for (const lapis of ['titik', 'isi']) {
-        m.on('mousemove', lapis, (e) => {
-          const f = e.features[0]
-          const judul = lapis === 'titik' ? f.properties.judul : f.state?.judul || f.properties.provinsi
-          m.getCanvas().style.cursor = 'pointer'
-          popup.setLngLat(e.lngLat).setText(judul).addTo(m)
+      // Satu penangan hover: titik kampus didahulukan atas provinsi; titik yang bertumpuk didaftar semua.
+      const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: '300px' })
+      const isiPopup = (daftar) => {
+        const akar = Object.assign(document.createElement('div'), { className: 'popup-titik' })
+        daftar.slice(0, 6).forEach((f) => {
+          const baris = akar.appendChild(document.createElement('div'))
+          const nama = baris.appendChild(document.createElement('strong'))
+          nama.textContent = f.properties.judul
+          if (f.properties.keterangan) baris.appendChild(Object.assign(document.createElement('span'), { textContent: f.properties.keterangan }))
         })
-        m.on('mouseleave', lapis, () => { m.getCanvas().style.cursor = ''; popup.remove() })
+        if (daftar.length > 6) akar.appendChild(Object.assign(document.createElement('em'), { textContent: `dan ${daftar.length - 6} kampus lain; perbesar peta` }))
+        return akar
       }
+      m.on('mousemove', (e) => {
+        const titikDi = m.queryRenderedFeatures(e.point, { layers: ['titik'] })
+        const provDi = titikDi.length ? [] : m.queryRenderedFeatures(e.point, { layers: ['isi'] })
+        if (titikDi.length) {
+          const unik = [...new Map(titikDi.map((f) => [f.properties.judul, f])).values()]
+          popup.setLngLat(e.lngLat).setDOMContent(isiPopup(unik)).addTo(m)
+        } else if (provDi.length) {
+          const f = provDi[0]
+          popup.setLngLat(e.lngLat).setText(f.state?.judul || f.properties.provinsi).addTo(m)
+        } else popup.remove()
+        m.getCanvas().style.cursor = titikDi.length || provDi.length ? 'pointer' : ''
+      })
+      m.getCanvas().addEventListener('mouseleave', () => { m.getCanvas().style.cursor = ''; popup.remove() })
       m.siap = true
       m.fire('siap-data')
     })
@@ -300,7 +316,7 @@ export function Peta({ warnaProvinsi = {}, teksProvinsi = {}, warna = '#2B3A8C',
       m.getSource('arus').setData({ type: 'FeatureCollection', features: arus.map((a) => ({
         type: 'Feature', properties: { lebar: a.lebar }, geometry: { type: 'LineString', coordinates: lengkung(a.dari, a.ke) } })) })
       m.getSource('titik').setData({ type: 'FeatureCollection', features: titik.map((t) => ({
-        type: 'Feature', properties: { warna: t.warna, r: t.r, judul: t.judul, tebal: !!t.tebal }, geometry: { type: 'Point', coordinates: t.posisi } })) })
+        type: 'Feature', properties: { warna: t.warna, r: t.r, judul: t.judul, keterangan: t.keterangan || '', tebal: !!t.tebal }, geometry: { type: 'Point', coordinates: t.posisi } })) })
       penanda.current.forEach((p) => p.remove())
       penanda.current = []
       if (asal) {
