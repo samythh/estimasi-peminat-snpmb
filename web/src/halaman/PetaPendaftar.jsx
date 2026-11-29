@@ -73,8 +73,11 @@ function PerProvinsi() {
         </div>
       </div>
       <div className="grid-peta">
-        <Peta warnaProvinsi={tampil.warna} teksProvinsi={tampil.teks} nomor={tampil.nomor} arus={tampil.arus} asal={tampil.asal}
-          bingkai={tampil.bingkai || [[94.5, -11.2], [141.2, 6.2]]} />
+        <div>
+          <Peta warnaProvinsi={tampil.warna} teksProvinsi={tampil.teks} nomor={tampil.nomor} arus={tampil.arus} asal={tampil.asal}
+            bingkai={tampil.bingkai || [[94.5, -11.2], [141.2, 6.2]]} />
+          {asal && dari && <p className="arah-peta"><i className="titik-asal" />{asal} (asal pendaftar)<span className="panah-arah">→</span><i className="nomor-tujuan" />provinsi kampus tujuan</p>}
+        </div>
         <div>
           {asal && dari ? (
             <>
@@ -146,7 +149,10 @@ function PerJurusan({ idAwal, onPilih }) {
       {(!idAwal || (asal && asal.id_ptn !== idKampus)) && <div className="panel kosong"><p>Pilih kampus dan jurusan untuk menggambar petanya.</p></div>}
       {asal && tampil && asal.id_ptn === idKampus && (
         <div className="grid-peta">
-          <Peta warnaProvinsi={tampil.warna} teksProvinsi={tampil.teks} warna="#4656B0" nomor={tampil.nomor} arus={tampil.arus} asal={tampil.asal} bingkai={tampil.bingkai} />
+          <div>
+            <Peta warnaProvinsi={tampil.warna} teksProvinsi={tampil.teks} warna="#4656B0" nomor={tampil.nomor} arus={tampil.arus} asal={tampil.asal} bingkai={tampil.bingkai} />
+            <p className="arah-peta"><i className="nomor-tujuan" />provinsi asal pendaftar<span className="panah-arah">→</span><i className="titik-asal" />{asal.provinsi_kampus} (kampus {asal.kampus})</p>
+          </div>
           <div>
             <p className="kecil" style={{ marginTop: 0 }}><Link to={`/jurusan/${idAwal}?jalur=SNBT`}>{asal.prodi}, {asal.kampus}</Link>, SNBT {th}</p>
             <div className="fakta"><b>{angka(tampil.total)}</b><span>pendaftar</span></div>

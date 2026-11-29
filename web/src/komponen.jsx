@@ -239,7 +239,29 @@ export function Peta({ warnaProvinsi = {}, teksProvinsi = {}, warna = '#2B3A8C',
       m.addLayer({ id: 'isi', type: 'fill', source: 'prov', paint: { 'fill-color': warna, 'fill-opacity': ['coalesce', ['feature-state', 'nilai'], 0] } })
       m.addLayer({ id: 'batas', type: 'line', source: 'prov', paint: { 'line-color': '#FFFFFF', 'line-width': 0.8 } })
       m.addSource('arus', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
-      m.addLayer({ id: 'arus', type: 'line', source: 'arus', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#B57C08', 'line-width': ['get', 'lebar'], 'line-opacity': 0.85 } })
+      // Arah arus: jejak tipis, garis putus-putus yang bergerak dari asal ke tujuan, dan panah di sepanjang garis.
+      m.addLayer({ id: 'arus-jejak', type: 'line', source: 'arus', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#B57C08', 'line-width': ['get', 'lebar'], 'line-opacity': 0.22 } })
+      m.addLayer({ id: 'arus', type: 'line', source: 'arus', layout: { 'line-cap': 'butt' }, paint: { 'line-color': '#B57C08', 'line-width': ['get', 'lebar'], 'line-opacity': 0.95, 'line-dasharray': [0, 4, 3] } })
+      const kanvas = Object.assign(document.createElement('canvas'), { width: 32, height: 32 })
+      const g = kanvas.getContext('2d')
+      g.beginPath(); g.moveTo(6, 6); g.lineTo(27, 16); g.lineTo(6, 26); g.closePath()
+      g.fillStyle = '#B57C08'; g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke(); g.fill()
+      m.addImage('panah', g.getImageData(0, 0, 32, 32), { pixelRatio: 2 })
+      m.addLayer({ id: 'arus-panah', type: 'symbol', source: 'arus', layout: {
+        'symbol-placement': 'line', 'symbol-spacing': 70, 'icon-image': 'panah', 'icon-size': 1,
+        'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-rotation-alignment': 'map' } })
+      // Garis putus-putus bergerak ke arah tujuan (pola dari contoh MapLibre "animate a line"); diam bila pengguna memilih kurangi gerakan.
+      const URUTAN = [[0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0],
+        [0, 0.5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5]]
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let langkah = -1
+        const putar = (waktu) => {
+          const ke = Math.floor(waktu / 60) % URUTAN.length
+          if (ke !== langkah && m.getLayer('arus')) { m.setPaintProperty('arus', 'line-dasharray', URUTAN[ke]); langkah = ke }
+          m.animasi = requestAnimationFrame(putar)
+        }
+        m.animasi = requestAnimationFrame(putar)
+      }
       m.addSource('titik', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'titik', type: 'circle', source: 'titik', paint: {
         'circle-color': ['get', 'warna'], 'circle-radius': ['get', 'r'], 'circle-opacity': 0.88,
@@ -263,7 +285,7 @@ export function Peta({ warnaProvinsi = {}, teksProvinsi = {}, warna = '#2B3A8C',
       if (bingkaiAkhir.current) m.fitBounds(bingkaiAkhir.current, { padding: { top: 50, bottom: 40, left: 40, right: 50 }, maxZoom: 6, duration: 0 })
     })
     amati.observe(wadah.current)
-    return () => { amati.disconnect(); m.remove(); peta.current = null }
+    return () => { amati.disconnect(); cancelAnimationFrame(m.animasi); m.remove(); peta.current = null }
   }, [data, interaktif, warna])
 
   useEffect(() => {

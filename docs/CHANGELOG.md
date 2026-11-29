@@ -6,6 +6,13 @@ Format: `[versi] — tanggal`, lalu kelompok *Ditambahkan*, *Diubah*, *Diperbaik
 
 ---
 
+## [1.2.1] — 2026-11-29
+
+### Diubah
+- **Arah arus di Peta pendaftar**: setiap garis kini memiliki jejak tipis, garis putus-putus yang bergerak dari asal ke tujuan, dan mata panah di sepanjang garis. Di bawah setiap peta ada keterangan arah (mode provinsi: provinsi asal → provinsi kampus tujuan; mode jurusan: provinsi asal pendaftar → provinsi kampus). Animasi dimatikan bila peramban mengaktifkan pengaturan kurangi gerakan. Data dan angka tidak berubah.
+
+---
+
 ## [1.2.0] — 2026-11-26
 
 Fondasi versi 3 (rumpun bidang) dan tampilan dashboard.
