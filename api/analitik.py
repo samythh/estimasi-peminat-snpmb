@@ -419,24 +419,54 @@ def banding_jurusan(id_prodi: int, jalur: str, ids: list[int] | None) -> dict | 
 
 
 # --------------------------------------------------------------------------
-# Perkiraan tahun depan untuk jurusan lama (K-31): aturan K-26, "sama dengan tahun lalu"
+# Perkiraan ke depan untuk jurusan lama (K-31, K-32): "sama dengan pendaftar terakhir" (2025)
+# dengan kisaran per jarak tahun. 2026 = 1 tahun ke depan, 2027 = 2 tahun ke depan.
 # --------------------------------------------------------------------------
-@lru_cache(maxsize=1)
-def kisaran_tahun_depan() -> dict:
-    """Kuantil galat log1p(t) - log1p(t-1) pada tahun validasi 2023-2024, dan cakupannya di uji 2025."""
+TAHUN_TERAKHIR = 2025
+TAHUN_REZIM_VOKASI_SNBT = 2024
+
+
+def _galat_jarak(d: pd.DataFrame, awal: int, akhir: int) -> pd.Series:
+    """log1p(pendaftar akhir) - log1p(pendaftar awal) untuk prodi yang ada di kedua tahun.
+
+    Pasangan vokasi SNBT (D3/D4) yang melewati lonjakan 2024 dikeluarkan (K-19): lonjakan itu
+    terjadi sekali, dan perkiraan dari 2025 tidak lagi melewatinya.
+    """
+    m = _pasangan(d, awal, akhir)
+    return np.log1p(d.loc[m, f"p{akhir}"]) - np.log1p(d.loc[m, f"p{awal}"])
+
+
+def _pasangan(d: pd.DataFrame, awal: int, akhir: int) -> pd.Series:
+    m = d[f"p{akhir}"].notna() & d[f"p{awal}"].notna()
+    if awal < TAHUN_REZIM_VOKASI_SNBT <= akhir:
+        m &= ~(d.jalur.eq("SNBT") & d.jenjang.isin(["D3", "D4"]))
+    return m
+
+
+@lru_cache(maxsize=4)
+def kisaran_jarak(jarak: int) -> dict:
+    """Kuantil ke-10 dan ke-90 perubahan pendaftar sejauh `jarak` tahun, dari semua periode 2021-2025.
+
+    Cakupan diuji bergiliran: kisaran disusun dari periode lain, lalu diperiksa pada satu periode
+    yang disisihkan; hasilnya dirata-rata. Kisaran akhir memakai semua periode.
+    """
     d = lebar()
-    galat = []
-    for t in (2023, 2024):
-        m = d[f"p{t}"].notna() & d[f"p{t - 1}"].notna()
-        galat.append(np.log1p(d.loc[m, f"p{t}"]) - np.log1p(d.loc[m, f"p{t - 1}"]))
-    g = pd.concat(galat)
-    q10, q90 = float(np.quantile(g, 0.10)), float(np.quantile(g, 0.90))
-    m = d.p2025.notna() & d.p2024.notna()
-    bawah = (1 + d.loc[m, "p2024"]) * np.exp(q10) - 1
-    atas = (1 + d.loc[m, "p2024"]) * np.exp(q90) - 1
-    cakupan = float(((d.loc[m, "p2025"] >= bawah) & (d.loc[m, "p2025"] <= atas)).mean())
-    mae = float(np.mean(np.abs(d.loc[m, "p2025"] - d.loc[m, "p2024"])))
-    return {"q10": q10, "q90": q90, "cakupan_2025": cakupan, "mae_2025": mae}
+    periode = [(t - jarak, t) for t in TAHUN if t - jarak >= TAHUN[0]]
+    galat = [_galat_jarak(d, a, t) for a, t in periode]
+    per_periode = []
+    for i, x in enumerate(galat):
+        lain = pd.concat([g for j, g in enumerate(galat) if j != i])
+        b, a = np.quantile(lain, [0.10, 0.90])
+        per_periode.append({"periode": f"{periode[i][0]}-{periode[i][1]}",
+                            "cakupan": float(((x >= b) & (x <= a)).mean()), "n": int(len(x))})
+    q10, q90 = (float(v) for v in np.quantile(pd.concat(galat), [0.10, 0.90]))
+    a, t = periode[-1]
+    m = _pasangan(d, a, t)
+    return {"jarak": jarak, "q10": q10, "q90": q90,
+            "faktor_bawah": float(np.exp(q10)), "faktor_atas": float(np.exp(q90)),
+            "cakupan": float(np.mean([x["cakupan"] for x in per_periode])), "per_periode": per_periode,
+            "mae_terakhir": float(np.mean(np.abs(d.loc[m, f"p{t}"] - d.loc[m, f"p{a}"]))),
+            "periode_terakhir": f"{a}-{t}"}
 
 
 def perkiraan_tahun_depan(id_prodi: int, jalur: str) -> dict | None:
@@ -444,17 +474,21 @@ def perkiraan_tahun_depan(id_prodi: int, jalur: str) -> dict | None:
     if (id_prodi, jalur) not in lb.index:
         return None
     w = lb.loc[(id_prodi, jalur)]
-    if not np.isfinite(w.p2025):
+    if not np.isfinite(w[f"p{TAHUN_TERAKHIR}"]):
         return None
-    k = kisaran_tahun_depan()
     kat = L.katalog()
     kursi = kat[kat.id_prodi.eq(id_prodi) & kat.jalur.eq(jalur)].daya_tampung_kini
     kursi_2026 = float(kursi.iloc[0]) if len(kursi) and pd.notna(kursi.iloc[0]) else None
-    est = float(w.p2025)
+    est = float(w[f"p{TAHUN_TERAKHIR}"])
+    tahun = []
+    for jarak in (1, 2):
+        k = kisaran_jarak(jarak)
+        tahun.append({"tahun": TAHUN_TERAKHIR + jarak, "jarak": jarak, "estimasi": est,
+                      "bawah": float((1 + est) * np.exp(k["q10"]) - 1), "atas": float((1 + est) * np.exp(k["q90"]) - 1),
+                      "faktor_bawah": k["faktor_bawah"], "faktor_atas": k["faktor_atas"],
+                      "cakupan": k["cakupan"], "mae": k["mae_terakhir"], "periode_mae": k["periode_terakhir"]})
     return {
-        "tahun": 2026, "estimasi": est,
-        "bawah": float((1 + est) * np.exp(k["q10"]) - 1), "atas": float((1 + est) * np.exp(k["q90"]) - 1),
-        "kursi_2026": kursi_2026, "kursi_2025": None if not np.isfinite(w.k2025) else float(w.k2025),
+        "dasar": TAHUN_TERAKHIR, "tahun": tahun,
+        "kursi_2026": kursi_2026, "kursi_2025": None if not np.isfinite(w[f"k{TAHUN_TERAKHIR}"]) else float(w[f"k{TAHUN_TERAKHIR}"]),
         "per_kursi_2026": est / kursi_2026 if kursi_2026 else None,
-        "cakupan_2025": k["cakupan_2025"], "mae_2025": k["mae_2025"],
     }

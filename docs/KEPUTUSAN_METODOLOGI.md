@@ -319,6 +319,23 @@ Pada data uji 2025, model terpilih `tanpa_lag` turun dari 178,92 (Random Forest,
 *Ditolak:* menebak 2027 dari tebakan 2026 (galat bertumpuk; data 2023–2025 menunjukkan galat dua tahun ke depan ±107 vs ±82 untuk satu tahun). Perkiraan 2027 menunggu data pendaftar 2026 dibuka SNPMB.
 **Keterbatasan:** lonjakan vokasi SNBT 2024 ikut melebarkan kisaran; perkiraan 2026 baru dapat diperiksa setelah data 2026 terbit.
 **Implementasi:** `api/analitik.py` (`kisaran_tahun_depan`, `perkiraan_tahun_depan`), `/api/jurusan/{id_prodi}` kolom `perkiraan_2026`.
+**Diperbarui oleh [K-32](#k-32) (2026-11-30):** cara menghitung kisaran diganti, dan perkiraan 2027 ditambahkan. Angka kisaran di atas tidak berlaku lagi.
+
+### K-32 · Perkiraan 2027 dan kisaran per jarak tahun
+**Latar:** pada 2026-11-30 portal SNPMB diperiksa ulang (Universitas Andalas, SNBT): pendaftar yang dipublikasikan masih 2021–2025, kursi yang ditampilkan masih kursi 2026, sama dengan unduhan 2026-09-07. Pendaftar 2026 belum dibuka walaupun seleksinya sudah selesai. Pengguna yang merencanakan pada akhir 2026 membutuhkan perkiraan 2027.
+**Keputusan:** halaman detail jurusan menampilkan perkiraan pendaftar **2026 dan 2027** untuk prodi yang punya pendaftar 2025. Keduanya sama dengan pendaftar 2025 (aturan K-26 untuk `dengan_lag`, yang tidak terkalahkan model mana pun). Bedanya hanya kisaran: kuantil ke-10 dan ke-90 dari `log1p(p_t) − log1p(p_{t−jarak})` untuk semua periode sejauh jarak itu dalam 2021–2025 (jarak 1: empat periode; jarak 2: 2021→2023, 2022→2024, 2023→2025). Pasangan vokasi SNBT (D3/D4) yang melewati lonjakan 2024 dikeluarkan (K-19), karena lonjakan itu sekali terjadi dan perkiraan dari 2025 tidak melewatinya.
+**Pengujian bergiliran:** untuk setiap periode, kisaran disusun dari periode lain lalu diperiksa pada periode itu.
+
+| Jarak | Tahun | Kisaran | Cakupan per periode | Rata-rata cakupan | Rata-rata meleset periode terakhir |
+|---|---|---|---|---|---|
+| 1 tahun | 2026 | ×0,72 sampai ×1,55 (−0,326 sampai 0,436) | 86,7% / 69,7% / 81,0% / 74,3% | 77,9% | 67,5 (2024→2025) |
+| 2 tahun | 2027 | ×0,63 sampai ×1,67 (−0,464 sampai 0,510) | 79,5% / 76,3% / 74,8% | 76,9% | 79,2 (2023→2025) |
+
+Cakupan sedikit di bawah target 80% karena naik-turun nasional berbeda antarperiode: 2021→2023 dan 2022→2024 cenderung turun, sedangkan 2023→2025 naik (median +18%). Kisaran tidak dilebarkan secara manual; angka cakupan ditampilkan di situs.
+**Alasan:** memakai satu aturan untuk 2026 dan 2027 membuat kisaran 2027 selalu lebih lebar daripada 2026. Kisaran K-31 yang lama (×0,67–×1,71) ikut memuat lonjakan vokasi 2023→2024 sehingga batas atasnya lebih tinggi daripada kisaran dua tahun; menampilkan keduanya berdampingan akan membingungkan. Pengujian bergiliran memakai semua periode yang ada alih-alih hanya satu tahun uji.
+*Ditolak:* menebak 2027 dari tebakan 2026 (galat bertumpuk, K-31); kisaran dua tahun dari 2023–2024 saja tanpa membuang pasangan vokasi lintas 2024 (cakupan pada 2023→2025 hanya 69,0%, vokasi SNBT 5,5%); perkiraan 2027 untuk jurusan baru (fitur prodi sejenis dilatih dengan t−1, sedangkan untuk 2027 hanya tersedia t−2; perlu diuji tersendiri).
+**Keterbatasan:** kursi 2027 belum diumumkan, sehingga pendaftar per kursi memakai kursi 2026. Perkiraan 2026 dan 2027 baru dapat diperiksa setelah SNPMB membuka data itu. Saat pendaftar 2026 terbit, jalankan ulang unduhan dan pemodelan; tahun latih/uji di `src/fondasi.py` serta `TAHUN` di `api/analitik.py` perlu dinaikkan satu tahun.
+**Implementasi:** `api/analitik.py` (`kisaran_jarak`, `perkiraan_tahun_depan`; `kisaran_tahun_depan` dihapus), `/api/jurusan/{id_prodi}` kolom `perkiraan_ke_depan` (menggantikan `perkiraan_2026`), kartu *Perkiraan ke depan* di `web/src/halaman/Jurusan.jsx`.
 
 ---
 

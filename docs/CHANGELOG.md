@@ -6,6 +6,19 @@ Format: `[versi] — tanggal`, lalu kelompok *Ditambahkan*, *Diubah*, *Diperbaik
 
 ---
 
+## [1.3.0] — 2026-11-30
+
+### Ditambahkan
+- **Perkiraan 2027 untuk jurusan lama** ([K-32](KEPUTUSAN_METODOLOGI.md#k-32)): kartu *Perkiraan 2026* di detail jurusan dan Jurusan saya menjadi *Perkiraan ke depan* dengan pendaftar 2026 (seleksi sudah berjalan, angka belum dibuka SNPMB) dan 2027 (untuk perencanaan). Keduanya sama dengan pendaftar 2025; kisaran 2026 ×0,72–×1,55 dan 2027 ×0,63–×1,67, cakupan uji bergiliran 77,9% dan 76,9%.
+
+### Diubah
+- Kisaran perkiraan 2026 dihitung ulang dengan aturan K-32 (semua periode setahun 2021–2025, tanpa pasangan vokasi SNBT yang melewati lonjakan 2024). Sebelumnya ×0,67–×1,71 dengan cakupan uji 2025 86,5% (K-31). Contoh Sistem Informasi Unand SNBT: 2026 kisaran 659–1.690 menjadi 714–1.530.
+- API `/api/jurusan/{id_prodi}`: kolom `perkiraan_2026` diganti `perkiraan_ke_depan` (berisi daftar tahun 2026 dan 2027).
+
+**Dampak bagi anggota:** angka perkiraan 2026 di naskah presentasi atau slide perlu disesuaikan. Model dan `evaluasi.csv` tidak berubah.
+
+---
+
 ## [1.2.1] — 2026-11-29
 
 ### Diubah

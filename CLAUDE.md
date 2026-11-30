@@ -18,7 +18,7 @@ Panduan untuk Claude Code. Detail lengkap ada di `docs/`; berkas ini memuat hal 
 | `docs/PEMBAGIAN_TUGAS.md` | Sebelum mengambil tugas; cek pemilik, status, dependensi, dan keluaran wajib |
 | `docs/PANDUAN_ANGGOTA.md` | Sebelum mengerjakan tugas anggota; ikuti panduan pribadi dan daftar pemeriksaannya |
 | `docs/KAMUS_DATA.md` | Memilih fitur; kolom *Status fitur* menentukan yang boleh dan dilarang |
-| `docs/KEPUTUSAN_METODOLOGI.md` | Sebelum mengubah keputusan metodologis K-01–K-31 |
+| `docs/KEPUTUSAN_METODOLOGI.md` | Sebelum mengubah keputusan metodologis K-01–K-32 |
 | `docs/CHANGELOG.md` | Setiap perubahan penting pada data, kode, model, hasil, dokumen, presentasi, tugas, atau jalur **wajib** dicatat di sini |
 
 ## Aturan dokumentasi dan batas tugas

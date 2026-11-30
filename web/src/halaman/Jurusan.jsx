@@ -119,19 +119,29 @@ export default function Jurusan({ idTetap, tertanam = false }) {
         <Pengukur nyata={j.peminat_2025} tebak={j.estimasi} bawah={j.batas_bawah} atas={j.batas_atas} />
       </section>
 
-      {data.perkiraan_2026 && (() => {
-        const p = data.perkiraan_2026
+      {data.perkiraan_ke_depan && (() => {
+        const p = data.perkiraan_ke_depan
+        const [t1, t2] = p.tahun
         const ubahKursi = p.kursi_2026 != null && p.kursi_2025 != null ? p.kursi_2026 - p.kursi_2025 : null
+        const ket = { 1: 'seleksi sudah berjalan, angkanya belum dibuka SNPMB', 2: 'untuk perencanaan' }
         return (
           <section className="kartu kartu-2026">
-            <h3>Perkiraan 2026</h3>
-            <div className="baris-2026">
-              <div><span className="lbl">Pendaftar</span><b className="angka">±{angka(p.estimasi)}</b><small>kisaran {angka(p.bawah)}–{angka(p.atas)}</small></div>
+            <h3>Perkiraan ke depan</h3>
+            <p className="sub">Dari pendaftar {p.dasar} ({angka(t1.estimasi)}), data terbaru yang sudah dibuka SNPMB.</p>
+            <div className="baris-2026 empat">
+              {p.tahun.map((t) => (
+                <div key={t.tahun}>
+                  <span className="lbl">Pendaftar {t.tahun}</span>
+                  <b className="angka">±{angka(t.estimasi)}</b>
+                  <small>kisaran {angka(t.bawah)}–{angka(t.atas)}</small>
+                  <small className="ket-tahun">{ket[t.jarak]}</small>
+                </div>))}
               <div><span className="lbl">Kursi 2026</span><b className="angka">{p.kursi_2026 == null ? '–' : angka(p.kursi_2026)}</b>
-                <small>{ubahKursi == null ? 'belum tercatat' : ubahKursi === 0 ? 'sama dengan 2025' : `${ubahKursi > 0 ? '+' : '−'}${angka(Math.abs(ubahKursi))} dari 2025`}</small></div>
-              <div><span className="lbl">Pendaftar per kursi</span><b className="angka">{p.per_kursi_2026 == null ? '–' : `±${angka(p.per_kursi_2026)}`}</b><small>bila pendaftar sama dengan 2025</small></div>
+                <small>{ubahKursi == null ? 'belum tercatat' : ubahKursi === 0 ? 'sama dengan 2025' : `${ubahKursi > 0 ? '+' : '−'}${angka(Math.abs(ubahKursi))} dari 2025`}</small>
+                <small className="ket-tahun">kursi 2027 belum diumumkan</small></div>
+              <div><span className="lbl">Pendaftar per kursi</span><b className="angka">{p.per_kursi_2026 == null ? '–' : `±${angka(p.per_kursi_2026)}`}</b><small>pendaftar {p.dasar} dibagi kursi 2026</small></div>
             </div>
-            <p className="catatan">Sama dengan pendaftar 2025: cara paling tepat untuk jurusan lama (rata-rata meleset ±{angka(p.mae_2025)} pada uji 2025). Data pendaftar 2026 belum dibuka SNPMB.</p>
+            <p className="catatan">Perkiraan sama dengan pendaftar {p.dasar}: cara paling tepat untuk jurusan lama. Kisaran makin lebar untuk tahun yang makin jauh; dalam uji bergiliran 2021–2025, kisaran memuat sekitar {persen(t1.cakupan)} jurusan untuk satu tahun ke depan dan {persen(t2.cakupan)} untuk dua tahun ke depan (rata-rata meleset ±{angka(t1.mae)} dan ±{angka(t2.mae)} pendaftar).</p>
           </section>
         )
       })()}

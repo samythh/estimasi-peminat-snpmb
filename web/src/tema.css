@@ -187,6 +187,10 @@ h2.bagian { font-size: 1.05rem; font-weight: 600; letter-spacing: -.005em; margi
 .baris-2026 b { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; }
 .baris-2026 small { font-size: .8rem; color: var(--tinta-3); }
 .kartu-2026 .catatan { margin-top: 14px; }
+.kartu-2026 .sub { margin: -4px 0 14px; font-size: .85rem; color: var(--tinta-3); }
+.baris-2026.empat { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.baris-2026 .ket-tahun { color: var(--tinta-2); }
+@media (max-width: 900px) { .baris-2026.empat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .baris-2026 { grid-template-columns: minmax(0, 1fr); } }
 
 /* keterangan arah arus di peta */
