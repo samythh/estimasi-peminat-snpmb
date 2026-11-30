@@ -8,9 +8,9 @@ const KOLOM = [
   { kunci: 'prodi', judul: 'Jurusan' },
   { kunci: 'peminat_2025', judul: 'Pendaftar 2025', kanan: true },
   { kunci: 'daya_tampung_2025', judul: 'Kursi', kanan: true },
-  { kunci: 'estimasi', judul: 'Biasanya sekitar', kanan: true },
-  { kunci: 'selisih_persen', judul: 'Selisih', kanan: true },
-  { kunci: 'ubah_3th', judul: 'Tren 2021–25', kanan: true },
+  { kunci: 'estimasi', judul: 'Perkiraan', kanan: true, info: 'Jumlah pendaftar yang biasanya didapat jurusan dengan ciri yang sama (bidang, jenjang, kursi, lokasi, jenis kampus), menurut model.' },
+  { kunci: 'selisih_persen', judul: 'Pendaftar vs perkiraan', kanan: true, info: 'Seberapa jauh pendaftar 2025 di atas atau di bawah perkiraan. Contoh: 50% di atas = pendaftar 1,5 kali perkiraan.' },
+  { kunci: 'ubah_3th', judul: 'Perubahan sejak 2022', kanan: true, info: 'Garis: pendaftar 2021–2025. Angka: perubahan pendaftar 2025 dibanding 2022.' },
   { kunci: 'kategori', judul: 'Keterangan' },
   { kunci: 'peringkat_sejenis', judul: 'Peringkat nasional', kanan: true },
 ]
@@ -83,7 +83,7 @@ export default function Kampus() {
     { judul: 'Bidang', nilai: (j) => BIDANG[j.kelompok_bidang] }, { judul: 'Pendaftar 2025', nilai: (j) => j.peminat_2025 },
     { judul: 'Kursi 2025', nilai: (j) => j.daya_tampung_2025 }, { judul: 'Perkiraan', nilai: (j) => Math.round(j.estimasi) },
     { judul: 'Batas bawah', nilai: (j) => Math.round(j.batas_bawah) }, { judul: 'Batas atas', nilai: (j) => Math.round(j.batas_atas) },
-    { judul: 'Selisih (%)', nilai: (j) => Math.round(j.selisih_persen) }, { judul: 'Keterangan', nilai: (j) => KATEGORI[j.kategori].label },
+    { judul: 'Pendaftar vs perkiraan (%)', nilai: (j) => Math.round(j.selisih_persen) }, { judul: 'Keterangan', nilai: (j) => KATEGORI[j.kategori].label },
     { judul: 'Peringkat nasional', nilai: (j) => `${j.peringkat_sejenis} dari ${j.n_sejenis_2025}` },
     { judul: 'Perubahan 2022-2025 (%)', nilai: (j) => (j.ubah_3th == null ? '' : Math.round(j.ubah_3th)) },
     { judul: 'Jurusan sama di kampus lain 2022-2025 (%)', nilai: (j) => (j.ubah_kampus_lain_3th == null ? '' : Math.round(j.ubah_kampus_lain_3th)) },
@@ -110,10 +110,10 @@ export default function Kampus() {
       {data && data.jurusan.length > 0 && (
         <>
           <div className="kpi">
-            <div><span className="lbl">Jurusan</span><span className="nilai">{data.ringkasan.total}</span></div>
-            <div><span className="lbl">Pendaftaran 2025</span><span className="nilai">{angka(data.ringkasan.pendaftar)}</span><span className="ket">untuk {angka(data.ringkasan.kursi)} kursi</span></div>
-            <div><span className="lbl">Per kursi</span><span className="nilai">{angka(data.ringkasan.pendaftar / data.ringkasan.kursi)}</span></div>
-            <div className="peringatan-kpi"><span className="lbl">Perlu perhatian</span><span className="nilai">{data.ringkasan.perhatian}</span></div>
+            <div><span className="lbl">Jurusan dibuka</span><span className="nilai">{data.ringkasan.total} <small>jurusan</small></span><span className="ket">lewat {jalur} 2025</span></div>
+            <div><span className="lbl">Pendaftar 2025</span><span className="nilai">{angka(data.ringkasan.pendaftar)} <small>pendaftar</small></span><span className="ket">untuk {angka(data.ringkasan.kursi)} kursi</span></div>
+            <div><span className="lbl">Persaingan</span><span className="nilai">{angka(data.ringkasan.pendaftar / data.ringkasan.kursi)} <small>pendaftar per kursi</small></span><span className="ket">rata-rata semua jurusan</span></div>
+            <div className="peringatan-kpi"><span className="lbl">Perlu perhatian</span><span className="nilai">{data.ringkasan.perhatian} <small>jurusan</small></span><span className="ket">rinciannya di bawah</span></div>
           </div>
 
           <div className="baris-kartu">
@@ -164,7 +164,7 @@ export default function Kampus() {
             <table className="tabel">
               <thead><tr>{KOLOM.map((k) => (
                 <th key={k.kunci} className={k.kanan ? 'kanan' : undefined} aria-sort={urut.kunci === k.kunci ? (urut.naik ? 'ascending' : 'descending') : 'none'}>
-                  <button type="button" onClick={() => setUrut({ kunci: k.kunci, naik: urut.kunci === k.kunci ? !urut.naik : k.kunci === 'prodi' })}>
+                  <button type="button" title={k.info} onClick={() => setUrut({ kunci: k.kunci, naik: urut.kunci === k.kunci ? !urut.naik : k.kunci === 'prodi' })}>
                     {k.judul}{urut.kunci === k.kunci ? (urut.naik ? ' ▲' : ' ▼') : ''}
                   </button>
                 </th>))}</tr></thead>
@@ -175,7 +175,7 @@ export default function Kampus() {
                     <td className="kanan angka">{angka(j.peminat_2025)}</td>
                     <td className="kanan angka">{angka(j.daya_tampung_2025)}</td>
                     <td className="kanan angka">{angka(j.estimasi)}</td>
-                    <td className="kanan angka">{j.selisih_persen > 0 ? '+' : ''}{angka(j.selisih_persen)}%</td>
+                    <td className="kanan angka">{Math.round(j.selisih_persen) === 0 ? 'sama' : <>{angka(Math.abs(j.selisih_persen))}% <span className="kecil">{j.selisih_persen > 0 ? 'di atas' : 'di bawah'}</span></>}</td>
                     <td className="kanan"><span className="tren-sel"><GarisKecil nilai={j.riwayat || []} lebar={60} warna={j.perhatian ? '#C26A1A' : '#475569'} />
                       <span className="angka kecil">{j.ubah_3th == null ? '' : `${j.ubah_3th >= 0 ? '+' : '−'}${angka(Math.abs(j.ubah_3th))}%`}</span></span></td>
                     <td><Lencana kategori={j.kategori} /></td>
@@ -186,7 +186,12 @@ export default function Kampus() {
             </table>
           </div>
           {baris.length === 0 && <p className="kecil">Tidak ada jurusan yang cocok dengan pencarian ini.</p>}
-          <p className="kecil" style={{ marginTop: 10 }}>"Biasanya sekitar" adalah perkiraan model untuk jurusan dengan ciri yang sama. Peringkat nasional: urutan pendaftar di antara kampus yang membuka jurusan yang sama.</p>
+          <dl className="keterangan-kolom">
+            <div><dt>Perkiraan</dt><dd>Jumlah pendaftar yang biasanya didapat jurusan dengan ciri yang sama (bidang, jenjang, kursi, lokasi, jenis kampus), menurut model.</dd></div>
+            <div><dt>Pendaftar vs perkiraan</dt><dd>Pendaftar 2025 dibanding perkiraan. Contoh: perkiraan 400 dan pendaftar 600 berarti <b>50% di atas</b>; pendaftar 300 berarti <b>25% di bawah</b>.</dd></div>
+            <div><dt>Perubahan sejak 2022</dt><dd>Garis kecil menunjukkan pendaftar 2021–2025; angkanya perubahan pendaftar 2025 dibanding 2022.</dd></div>
+            <div><dt>Peringkat nasional</dt><dd>Urutan pendaftar di antara semua kampus yang membuka jurusan yang sama.</dd></div>
+          </dl>
         </>
       )}
     </div>

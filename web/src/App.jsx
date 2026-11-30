@@ -24,10 +24,18 @@ const MENU = [
   { judul: 'Tentang data', isi: [['/cara-kerja', 'Cara kerja', 'alur'], ['/metode', 'Metode & akurasi', 'metode']] },
 ]
 const JALUR_PENDEK = { SNBT: 'SNBT', SNBP: 'SNBP' }
+// Filter global hanya tampil di halaman yang benar-benar memakainya.
+// Jurusan baru dan Peta punya pilihan kampus/jalur sendiri di formulirnya; Cara kerja dan Metode tidak memakai filter.
+function filterHalaman(pathname) {
+  if (pathname === '/' || pathname.startsWith('/kampus') || pathname.startsWith('/jurusan-saya') || pathname.startsWith('/banding')) return { kampus: true, jalur: true }
+  if (pathname.startsWith('/tren') || pathname.startsWith('/jurusan/')) return { kampus: false, jalur: true }
+  return { kampus: false, jalur: false }
+}
 const tanggal = (iso) => new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
 
 export default function App() {
   const { pathname } = useLocation()
+  const saring = filterHalaman(pathname)
   const navigasi = useNavigate()
   const { data: meta } = useData('/api/meta')
   const [idKampus, setIdKampus] = useState(() => Number(bacaLokal('atlas.kampus')) || null)
@@ -75,17 +83,17 @@ export default function App() {
         <button type="button" className="tirai" aria-label="Tutup menu" onClick={() => setBuka(false)} tabIndex={buka ? 0 : -1} />
 
         <div className="utama">
-          <header className="bilah-atas">
+          <header className={`bilah-atas${!saring.kampus && !saring.jalur ? ' tanpa-filter' : ''}`}>
             <button type="button" className="tombol-menu" aria-label="Buka menu" aria-expanded={buka} onClick={() => setBuka(true)}>{IKON.menu}</button>
             <Link to="/" className="merek merek-ponsel"><img src={LOGO} alt="" />Atlas</Link>
             <div className="filter-global" role="group" aria-label="Filter yang berlaku di semua halaman">
-              {meta && (
+              {meta && saring.kampus && (
                 <div className="filter-kampus">
                   <PilihKampus id="kampus-global" kampus={meta.kampus} nilai={idKampus} label="Kampus Anda"
                     placeholder="Pilih kampus Anda" onPilih={pilihKampus} />
                 </div>
               )}
-              <Saklar label="Jalur" nilai={jalur} pilihan={JALUR_PENDEK} onUbah={filter.setJalur} />
+              {saring.jalur && <Saklar label="Jalur" nilai={jalur} pilihan={JALUR_PENDEK} onUbah={filter.setJalur} />}
             </div>
           </header>
           <main className="isi"><Outlet /></main>

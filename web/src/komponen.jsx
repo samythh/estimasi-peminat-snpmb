@@ -296,12 +296,40 @@ export function Peta({ warnaProvinsi = {}, teksProvinsi = {}, warna = '#2B3A8C',
       m.fire('siap-data')
     })
     peta.current = m
+    // Cetak/PDF: saat peramban beralih ke ukuran cetak, kanvas WebGL dikosongkan sebelum sempat digambar ulang.
+    // Karena itu peta (ditambah penanda HTML) dipotret ke gambar tepat sebelum mencetak; CSS cetak menampilkan gambar itu.
+    const gambar = Object.assign(document.createElement('img'), { className: 'peta-cetak', alt: '' })
+    wadah.current.appendChild(gambar)
+    const potret = () => {
+      if (!m.siap) return
+      const sumber = m.getCanvas()
+      const skala = sumber.width / sumber.clientWidth
+      const k = Object.assign(document.createElement('canvas'), { width: sumber.width, height: sumber.height })
+      const g = k.getContext('2d')
+      g.drawImage(sumber, 0, 0)
+      penanda.current.forEach((pn) => {
+        const el = pn.getElement(), gaya = getComputedStyle(el)
+        const { x, y } = m.project(pn.getLngLat())
+        const r = (el.offsetWidth / 2) * skala, tepi = parseFloat(gaya.borderTopWidth) * skala
+        g.beginPath(); g.arc(x * skala, y * skala, r - tepi / 2, 0, Math.PI * 2)
+        g.fillStyle = gaya.backgroundColor; g.fill()
+        g.lineWidth = tepi; g.strokeStyle = gaya.borderTopColor; g.stroke()
+        if (el.textContent) {
+          g.fillStyle = gaya.color; g.textAlign = 'center'; g.textBaseline = 'middle'
+          g.font = `${gaya.fontWeight} ${parseFloat(gaya.fontSize) * skala}px ${gaya.fontFamily}`
+          g.fillText(el.textContent, x * skala, y * skala + skala * 0.5)
+        }
+      })
+      gambar.src = k.toDataURL('image/png')
+    }
+    window.addEventListener('beforeprint', potret)
     const amati = new ResizeObserver(() => {
+      if (!wadah.current?.clientWidth) return
       m.resize()
       if (bingkaiAkhir.current) m.fitBounds(bingkaiAkhir.current, { padding: { top: 50, bottom: 40, left: 40, right: 50 }, maxZoom: 6, duration: 0 })
     })
     amati.observe(wadah.current)
-    return () => { amati.disconnect(); cancelAnimationFrame(m.animasi); m.remove(); peta.current = null }
+    return () => { amati.disconnect(); window.removeEventListener('beforeprint', potret); cancelAnimationFrame(m.animasi); gambar.remove(); m.remove(); peta.current = null }
   }, [data, interaktif, warna])
 
   useEffect(() => {

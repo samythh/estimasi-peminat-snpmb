@@ -35,11 +35,11 @@ export default function Beranda() {
       </header>
 
       <div className="kpi">
-        <div><span className="lbl">Jurusan</span><span className="nilai">{angka(n.jurusan_2025)}</span></div>
-        <div><span className="lbl">Pendaftaran</span><span className="nilai">{angka(th[2025].pendaftar)}</span></div>
-        <div><span className="lbl">Kursi</span><span className="nilai">{angka(th[2025].kursi)}</span></div>
-        <div className="peringatan-kpi"><span className="lbl">Kursi pasti kosong</span><span className="nilai">{angka(n.kursi_tak_terisi_minimal)}</span><span className="ket">di {angka(n.kurang_dari_kursi)} jurusan</span></div>
-        <div className="peringatan-kpi"><span className="lbl">Turun 3 tahun</span><span className="nilai">{angka(n.turun_3_tahun)}</span><span className="ket">jurusan</span></div>
+        <div><span className="lbl">Jurusan dibuka</span><span className="nilai">{angka(n.jurusan_2025)} <small>jurusan</small></span><span className="ket">lewat {jalur} 2025</span></div>
+        <div><span className="lbl">Pendaftar</span><span className="nilai">{angka(th[2025].pendaftar)} <small>pendaftar</small></span><span className="ket">satu orang bisa memilih beberapa jurusan</span></div>
+        <div><span className="lbl">Daya tampung</span><span className="nilai">{angka(th[2025].kursi)} <small>kursi</small></span><span className="ket">di semua jurusan</span></div>
+        <div className="peringatan-kpi"><span className="lbl">Kursi pasti kosong</span><span className="nilai">{angka(n.kursi_tak_terisi_minimal)} <small>kursi</small></span><span className="ket">di {angka(n.kurang_dari_kursi)} jurusan yang pendaftarnya kurang dari kursi</span></div>
+        <div className="peringatan-kpi"><span className="lbl">Turun 3 tahun berturut</span><span className="nilai">{angka(n.turun_3_tahun)} <small>jurusan</small></span><span className="ket">2022 → 2023 → 2024 → 2025</span></div>
       </div>
 
       <div className="baris-kartu">

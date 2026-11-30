@@ -201,3 +201,27 @@ h2.bagian { font-size: 1.05rem; font-weight: 600; letter-spacing: -.005em; margi
 .popup-titik strong { font-weight: 600; color: var(--tinta); }
 .popup-titik span { font-size: .8rem; color: var(--tinta-2); }
 .popup-titik em { font-size: .78rem; color: var(--tinta-3); font-style: normal; }
+
+/* Cetak/PDF: warna latar (batang, legenda, kisaran) ikut tercetak; peta diganti potretnya */
+.peta-cetak { display: none; }
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .peta:has(.peta-cetak[src]) { height: auto !important; }
+  .peta:has(.peta-cetak[src]) .maplibregl-canvas-container,
+  .peta:has(.peta-cetak[src]) .maplibregl-marker { display: none !important; }
+  .peta-cetak[src] { display: block; width: 100%; height: auto; }
+}
+@media print {
+  html, body, #root, .aplikasi, main.isi { background: #fff !important; }
+}
+
+/* Satuan kecil di samping angka KPI */
+.kpi .nilai { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+.kpi .nilai small { font-size: .8rem; font-weight: 500; color: var(--tinta-3); letter-spacing: 0; line-height: 1.4; }
+.kpi .peringatan-kpi .nilai small { color: inherit; opacity: .75; }
+/* Bilah atas tanpa filter: di layar lebar disembunyikan; di ponsel tetap ada untuk tombol menu */
+@media (min-width: 961px) { .bilah-atas.tanpa-filter { display: none; } }
+/* Keterangan kolom di bawah tabel */
+.keterangan-kolom { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; margin: 12px 0 0; font-size: .82rem; color: var(--tinta-2); }
+.keterangan-kolom dt { font-weight: 600; color: var(--tinta); }
+.keterangan-kolom dd { margin: 2px 0 0; }

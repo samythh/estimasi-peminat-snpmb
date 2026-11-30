@@ -11,8 +11,13 @@ Format: `[versi] — tanggal`, lalu kelompok *Ditambahkan*, *Diubah*, *Diperbaik
 ### Diubah
 - **Arah arus di Peta pendaftar**: setiap garis kini memiliki jejak tipis, garis putus-putus yang bergerak dari asal ke tujuan, dan mata panah di sepanjang garis. Di bawah setiap peta ada keterangan arah (mode provinsi: provinsi asal → provinsi kampus tujuan; mode jurusan: provinsi asal pendaftar → provinsi kampus). Animasi dimatikan bila peramban mengaktifkan pengaturan kurangi gerakan. Data dan angka tidak berubah.
 
+- **Bilah filter atas hanya di halaman yang memakainya**: kampus + jalur di Ringkasan nasional, Kampus saya, Jurusan saya, dan Bandingkan pesaing; jalur saja di Tren dan detail jurusan; tidak tampil di Jurusan baru, Peta pendaftar, Cara kerja, dan Metode (halaman itu punya pilihan sendiri atau tidak memakai filter). Di ponsel bilah tetap ada untuk tombol menu.
+- **Satuan pada kartu angka (KPI)** di Ringkasan nasional dan Kampus saya: setiap angka diberi satuan (jurusan, pendaftar, kursi, pendaftar per kursi) dan keterangan singkat; "Per kursi" menjadi "Persaingan: N pendaftar per kursi", "Perlu perhatian" diberi satuan jurusan.
+- **Tabel Kampus saya**: kolom "Biasanya sekitar" menjadi "Perkiraan", "Selisih" menjadi "Pendaftar vs perkiraan" dengan isi seperti "50% di atas" / "25% di bawah", dan "Tren 2021–25" menjadi "Perubahan sejak 2022" (angkanya memang dihitung dari 2022). Di bawah tabel ada keterangan setiap kolom beserta contoh hitungan; judul kolom punya keterangan saat disorot.
+
 ### Diperbaiki
 - **Nama kampus saat titik di peta disorot** (detail jurusan, *Peta kampus yang membuka jurusan ini*): sebelumnya teks popup titik tertimpa nama provinsi di bawahnya. Kini popup menampilkan nama kampus (tebal), pendaftar 2025, keterangan, dan tanda *kampus ini*; titik yang bertumpuk didaftar semua (maksimal enam, sisanya disebut jumlahnya).
+- **Unduh laporan (PDF)**: peta tidak lagi kosong. Saat peramban beralih ke ukuran cetak, kanvas peta dikosongkan sebelum sempat digambar ulang; kini peta beserta penanda nomor dan titik asal dipotret ke gambar tepat sebelum mencetak (`beforeprint`), dan gambar itu yang dicetak. Warna latar (batang *Dibanding kampus lain*, bilah kisaran, titik legenda) ikut tercetak; latar halaman tetap putih.
 
 ---
 
